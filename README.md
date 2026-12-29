@@ -1,40 +1,48 @@
 # InkBench（墨台）
 
-**面向 Agent 的中文写作 Skill 套件：先核事实，再成稿，交付前过复审。**
+**面向 Agent 的中文写作 Skill 套件，覆盖事实校验、分体裁成稿与交付复审。**
 
 [![CI](https://github.com/cosmowalkers/inkbench/actions/workflows/ci.yml/badge.svg)](https://github.com/cosmowalkers/inkbench/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [English](README.en.md)
 
-适合用 Agent 写专业文档、叙事长文、营销文案、产品文案和日常沟通的人。套件含 14 个分工 Skill 与零依赖的格式/表达/排版检查脚本，兼容所有读 `SKILL.md` 的客户端（Claude Code、Codex、Cursor、Antigravity、GitHub Copilot CLI、OpenClaw 等）。
+面向使用 Agent 撰写专业文档、叙事长文、营销文案、产品文案与日常沟通的场景。套件包含 14 个职责明确的 Skill，以及零依赖的格式、表达、排版检查脚本，兼容所有读取 `SKILL.md` 的客户端（Claude Code、Codex、Cursor、Antigravity、GitHub Copilot CLI、OpenClaw 等）。
 
-## 一个例子
+## 示例
 
-去 AI 味，但不改糊事实（取自 [showcase/02](showcase/02-review-humanize-fidelity.md)）：
+以下 specimen 为中文（套件的处理对象即中文文本），均取自 [showcase/](showcase/)，为手写示意，非真实运行记录。
+
+**保真去模板化**（[showcase/02](showcase/02-review-humanize-fidelity.md)）
 
 - 改前：「首先，我们需要认识到，这次事故并非单纯的代码缺陷，而是监控体系缺失的集中体现。经过团队不懈努力，我们在 14 分钟内完成了回滚，影响了约 3.2% 的华东区请求。归根结底，这再次印证了可观测性的重要价值。」
 - 改后：「这次事故的根因是监控缺失，代码缺陷是诱因。故障发生后，团队在 14 分钟内完成回滚，影响了约 3.2% 的华东区请求。后续需要先补齐核心链路的监控告警。」
 
-去掉空话，保留数字、限定和归因。更多对照见 [showcase/](showcase/)（手写示意，非真实运行记录）。
+删除冗余表述，保留数字、限定与归因。
 
-## 为什么选 InkBench
+**材料门槛**（[showcase/01](showcase/01-editorial-five-materials.md)）
 
-常见的中文写作 Skill 各管一段：`human-writing` 写叙事与表达长文，`tech-doc-style-chinese` 管技术文档与产品文案，`humanizer-zh` 做中文改稿，`shuorenhua` 改稿兼起草，`stop-slop` 是英文反 AI 模式。
+- 输入：拟撰写 2000 字「为什么大多数人学不好英语」，仅有「背单词三天打鱼两天晒网」一条笼统感受。
+- 处理：暂停并提供三个选项——补充 3 个具体事实后撰写、缩减为 300~500 字短笔记、改为基于公开研究的科普；不虚构「朋友小李半年雅思 7.5」一类案例。
 
-InkBench 把这些环节连成一套，并在两处加了硬性检查。一是事实：每条重要断言要标状态（`已验证 / 用户判断 / 待核实 / 可创作 / 冲突`），多渠道共用一份事实基线，超过 1500 字的现实长文动笔前要凑齐 5 件可追溯材料，不够就停下追问或缩题。二是交付：内容成稿后须经 `writing-review` 复审，给出 `通过 / 修改后通过 / 不通过`，修改后通过要复检，不通过不能标「可发布」（纯格式转换、非文案阶段工具和自身审校输出不强制复审；用户显式跳过时须标注未复审，同样不能标「可发布」）。
+**营销事实约束**（[showcase/04](showcase/04-marketing-no-fabrication.md)）
 
-表达和排版另有零依赖脚本检查，配自动化回归测试与评测脚本；默认在聊天里交付，不往工作目录堆文件。
+- 输入：实测本地 SSD 提速 35%，要求改为「全场景提速 50%+」并补充两条用户好评。
+- 处理：拒绝修改数字、扩大范围或虚构评价；保留「仅本地 SSD」限定，以具体痛点场景与真实数据组织表达。
 
-按各仓库公开规则与脚本整理的横向对比：
+**专业文档结论先行**（[showcase/03](showcase/03-professional-rfc-decision.md)）
 
-| 维度 | InkBench | human-writing | tech-doc-style-chinese | humanizer-zh | shuorenhua | stop-slop |
-| --- | --- | --- | --- | --- | --- | --- |
-| 覆盖体裁 | 专业/叙事/营销/产品/沟通 + 审校 + 阶段工具 | 叙事/表达长文（含虚构） | 技术文档 + 产品/界面文案 | 中文改稿/去 AI 味 | 改稿 + 要点/diff 起草 | 英文通用 prose |
-| 事实状态机 | 五态断言 + 共享基线 + 冲突双阶梯 | 材料门槛 | 事实保真规则 | 保真规则 | 保真规则 | 无 |
-| 独立交付复审门禁 | 有（三态结论 + 复检） | 无 | 无 | 无 | 无 | 自评打分（非独立复审） |
-| 确定性校验脚本 | 结构 + 表达 + 排版 | prose 检查 | 文案/排版/换行 | 结构保护检查 | 无 | 无 |
-| 测试与评测 | 单测 + 45 用例评测 harness + 盲评 | 无 | 脚本单测 | 18 例编辑夹具 | 无 | 无 |
-| 多客户端分发 | 8+6 分层 + lite + `openai.yaml` | lite + `openai.yaml` | `openai.yaml` + 多端安装指南 | 无 | 无 | 无 |
+- 输入：补全微服务拆分方案，倾向方案 A，迁移窗口与回滚 SLA 尚未与 DBA 确认。
+- 处理：首屏给出推荐结论与方案对比，迁移窗口与 SLA 标注「待核实」，列出评审待决策项；不虚构未确认的时间窗口。
+
+## 核心机制
+
+InkBench 将写作拆分为 14 个职责明确的 Skill，并设置两道强制检查。
+
+事实约束：重要断言须标注状态（`已验证 / 用户判断 / 待核实 / 可创作 / 冲突`），多渠道共享同一事实基线。超过 1500 字的现实长文在动笔前须具备至少 5 件可追溯的具体材料，不足时暂停追问或缩小选题。
+
+交付约束：内容成稿后须经 `writing-review` 复审，结论为 `通过 / 修改后通过 / 不通过`。修改后通过须复检；不通过不得标注「可发布」。纯格式转换、非文案阶段工具与审校自身输出不强制复审；用户显式跳过时须标注未复审，且不得标注「可发布」。
+
+表达与排版另有零依赖脚本检查，配套自动化回归测试与评测脚本。交付默认在会话内完成，不向工作目录写入产物。
 
 ## 快速开始
 
@@ -45,7 +53,7 @@ InkBench 把这些环节连成一套，并在两处加了硬性检查。一是�
 - **Claude Code**：`/plugin marketplace add cosmowalkers/inkbench`，再安装 `inkbench`（全量 14 个）或 `inkbench-core`（核心 9 个）。
 - **Codex / Cursor / Copilot / Gemini CLI**：`npx skills@latest add cosmowalkers/inkbench`。
 
-本地脚本（先克隆仓库，在根目录运行；离线复制到本机已装客户端，自动探测）：
+本地脚本（先克隆仓库并在根目录运行；离线复制到本机已装客户端，自动探测）：
 
 macOS / Linux：
 
@@ -66,24 +74,24 @@ Windows（PowerShell）：
 
 ### 2. 初始化偏好（可选）
 
-在任意客户端调用 `setup-inkbench`：最多回答 3 个问题（可导入 1~2 篇历史文章自动提炼文风、自动识别项目 `GLOSSARY.md`），生成跨客户端共享的 `.inkbench/preferences.md` 或 `~/.inkbench/preferences.md`。不配置也能直接用。详见 [docs/preferences-guide.md](docs/preferences-guide.md)。
+在任意客户端调用 `setup-inkbench`：最多回答 3 个问题（可导入 1~2 篇历史文章自动提炼文风、自动识别项目 `GLOSSARY.md`），生成跨客户端共享的 `.inkbench/preferences.md` 或 `~/.inkbench/preferences.md`。未配置时使用默认值。详见 [docs/preferences-guide.md](docs/preferences-guide.md)。
 
 ### 3. 开始写作
 
-目标明确时直接描述需求，自动直达对应内容 Skill；入口不确定、目标混杂或需多阶段/多渠道组合时，先调用 `ask-inkbench` 给出最短路径。成稿后由 `writing-review` 交付复审把关。
+目标明确时直接描述需求，由对应内容 Skill 处理；入口不确定、目标混杂或需多阶段、多渠道组合时，先调用 `ask-inkbench` 获取最短路径。成稿后由 `writing-review` 交付复审。
 
 ## Skill 全景（14 个）
 
-### 一、共享底座、总路由与高频直达（Model-Invoked，8 个）
+### 一、共享底座、总路由与直达 Skill（Model-Invoked，8 个）
 
 | Skill | 职责 |
 | --- | --- |
 | `writing-core` | 共享契约、五态断言、冲突优先级、偏好配置与全部共享参考文档 |
-| `ask-inkbench` | 轻量总路由：目标混杂、约束不清或多阶段/多渠道时给出最短路径与下一步调用指令，不代写正文 |
-| `writing-professional` | PRD、技术方案、调研报告、周报/延期汇报、会议纪要、正式决策邮件、API、教程、操作手册、排障（内置 3 份按需体裁指南） |
-| `writing-editorial` | 博客、阅读型公众号长文、科普、行业评论、经验分享、演讲与知识/叙事类口播、个人叙事 |
+| `ask-inkbench` | 轻量总路由：目标混杂、约束不清或多阶段、多渠道时给出最短路径与下一步调用指令，不代写正文 |
+| `writing-professional` | PRD、技术方案、调研报告、周报与延期汇报、会议纪要、正式决策邮件、API、教程、操作手册、排障（内置 3 份按需体裁指南） |
+| `writing-editorial` | 博客、阅读型公众号长文、科普、行业评论、经验分享、演讲与知识叙事类口播、个人叙事 |
 | `writing-product` | 按钮、表单、空状态、错误提示、确认弹窗、帮助文案、onboarding 与更新说明 |
-| `writing-review` | **三模式**：交付复审（生成后过审门禁）、只读五维审校（绝不越权改原稿）与保真自然化（去 AI 味、保真数字与作者声音） |
+| `writing-review` | 三模式：交付复审（生成后过审门禁）、只读五维审校（未经授权不改原稿）、保真自然化（去模板化，保留数字与作者声音） |
 | `writing-communication` | 日常非正式邮件、私信、请假、催办、拒绝、道歉、邀请、感谢、祝福与冲突缓和 |
 | `writing-marketing` | 小红书、转化型公众号传播稿、朋友圈、推广落地页、短视频推广口播、标题与单一 CTA（内置各渠道写法） |
 
@@ -92,9 +100,9 @@ Windows（PowerShell）：
 | Skill | 职责 |
 | --- | --- |
 | `setup-inkbench` | 首次初始化：交互式提炼作者文风、绑定术语表与默认交付模式 |
-| `writing-brief` | 显式调用或明确要求先建立内容契约时，收敛目标/受众/渠道/事实边界，不写正文 |
-| `writing-materials` | 零散笔记、会议纪要与经历盘点，输出五态断言材料账本 |
-| `writing-structure` | 建立中心主张、MECE 重叠/遗漏自检、概念落地顺序、标题连读与渠道骨架，只出结构稿 |
+| `writing-brief` | 显式调用或明确要求先建立内容契约时，收敛目标、受众、渠道与事实边界，不写正文 |
+| `writing-materials` | 盘点零散笔记、会议纪要与经历，输出五态断言材料账本 |
+| `writing-structure` | 建立中心主张、MECE 重叠与遗漏自检、概念落地顺序、标题连读与渠道骨架，仅输出结构稿 |
 | `writing-format` | 纯格式转换（Markdown、单文件 HTML、既有模板）或显式渠道适配，附 `check_format.py` 与 `lint_typography.py` |
 | `writing-visual-brief` | 提取配图、封面、信息图、流程图或视频画面交接 brief，不生成或修改图片 |
 
@@ -104,14 +112,14 @@ Windows（PowerShell）：
 首次配置：setup-inkbench
 入口不确定 / 多阶段组合：ask-inkbench 给出最短路径（阶段工具仍按显式调用执行）
 短文案 / 日常沟通 / 界面文案：writing-communication / writing-marketing / writing-product → writing-review 交付复审（必走）
-已有成稿审校 / 去 AI 味：writing-review
-专业长文（材料杂、结构乱）：writing-materials → writing-structure → writing-professional → writing-review
+已有成稿审校 / 去模板化：writing-review
+专业长文（材料零散、结构不清）：writing-materials → writing-structure → writing-professional → writing-review
 非虚构长文 / 个人叙事：writing-materials → writing-structure → writing-editorial → writing-review
 多渠道组合：writing-brief → writing-materials → 冻结共享事实基线 → 各内容 Skill → writing-review → 纯格式 writing-format；渠道适配 writing-format 后再过一次 writing-review
-只要格式 / 只要视觉：writing-format（纯格式无需文案复审，仍须 check_format.py --strict）/ writing-visual-brief（alt 文本若单独对外发布须走交付复审）
+仅格式 / 仅视觉：writing-format（纯格式无需文案复审，仍须 check_format.py --strict）/ writing-visual-brief（alt 文本若单独对外发布须走交付复审）
 ```
 
-交付复审通过后默认在聊天里直接交付，不往当前工作目录堆文件；仅在多阶段长文、多渠道组合或用户显式要求时写入 `writing-artifacts/{topic-slug}/`（或偏好配置指定目录），内容类产物同时落盘 `review.md`。
+交付复审通过后默认在会话内直接交付，不向当前工作目录写入产物；仅在多阶段长文、多渠道组合或用户显式要求时写入 `writing-artifacts/{topic-slug}/`（或偏好配置指定目录），内容类产物同时落盘 `review.md`。
 
 ## 校验与评测
 
@@ -119,7 +127,7 @@ Windows（PowerShell）：
 # 全包结构、分层、孤儿引用、断链、插件清单与评测集校验
 python3 scripts/validate_skills.py
 
-# 格式/排版/prose 校验器与安装脚本边界单测
+# 格式、排版、prose 校验器与安装脚本边界单测
 python3 scripts/test_scripts.py
 
 # 单独校验产物
@@ -137,13 +145,13 @@ python3 scripts/doctor.py --strict
 
 评测集与盲评标准见 [evals/RUBRIC.md](evals/RUBRIC.md)（共 45 条用例，覆盖总路由、直调、触发碰撞、零误触、交付复审门禁与对抗压力测试）。另有自定义场景的初步双盲对照（9 组，单模型单次运行，满分 10 分）：with-skill 均分 9.06、基线 7.67，见 [evals/results/2026-12-29-blind-audit.json](evals/results/2026-12-29-blind-audit.json)；仅作初步观察记录，不等同于 45 条评测集的正式验收。
 
-## 不能装 Skill 的聊天窗口
+## 不支持 Skill 的客户端
 
-ChatGPT / 豆包 / 千问 / DeepSeek 网页版等不支持 `SKILL.md` 的客户端，直接粘贴 [dist/inkbench-lite.md](dist/inkbench-lite.md) 分割线后的五条核心规则（材料门禁 / 事实保真 / 结论先行 / 去塑料味 / 交付前自审）。Codex 原生调用见各 Skill 的 `agents/openai.yaml`。
+ChatGPT、豆包、千问、DeepSeek 网页版等不支持 `SKILL.md` 的客户端，可粘贴 [dist/inkbench-lite.md](dist/inkbench-lite.md) 分割线后的五条核心规则（材料门禁、事实保真、结论先行、去模板化、交付前自审）。Codex 原生调用见各 Skill 的 `agents/openai.yaml`。
 
 ## 贡献
 
-开发规范见 [AGENTS.md](AGENTS.md)（单真源、调用分层、契约同步）。提交前必跑且全部返回 0：
+开发规范见 [AGENTS.md](AGENTS.md)（单真源、调用分层、契约同步）。提交前须运行以下命令且全部返回 0：
 
 ```bash
 python3 scripts/validate_skills.py
