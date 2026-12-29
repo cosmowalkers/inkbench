@@ -10,7 +10,7 @@ SKILLS_DIR="${ROOT_DIR}/skills"
 
 BUNDLE="all"
 TARGETS="auto"
-MODE="symlink"
+MODE="copy"
 DRY_RUN=0
 CLEAN_LEGACY=0
 
@@ -38,7 +38,7 @@ InkBench 跨客户端安装脚本（macOS / Linux）
   --target <list>           目标客户端，逗号分隔：
                             auto（默认：自动探测已安装客户端，若无则默认 claude,codex）
                             claude | codex | cursor | agents | antigravity | openclaw | all
-  --mode <symlink|copy>     安装方式：symlink（默认，改完即生效）或 copy（独立复制）
+  --mode <copy|symlink>     安装方式：copy（默认，离线复制到客户端）或 symlink（软链，改完即生效）
   --clean-legacy            清理目标目录下已下线的旧软链（ask-cool-writing / pyramid-doc）
   --dry-run                 仅打印计划执行的操作，不改动文件系统
   -h, --help                显示帮助

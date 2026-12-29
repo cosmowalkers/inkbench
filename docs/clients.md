@@ -15,7 +15,7 @@ InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零�
 
 ## 常用安装命令
 
-### 1. macOS / Linux（推荐：软链安装，拉代码即生效）
+### 1. macOS / Linux（默认复制安装，自动探测客户端）
 
 ```bash
 # 自动探测本机已装客户端，安装全部 14 个 Skill
@@ -31,7 +31,7 @@ InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零�
 ./scripts/install.sh --dry-run
 ```
 
-说明：`install.sh` 默认 `--mode symlink`（拉代码即生效），`install.ps1` 默认 `-Mode copy`（Windows 无需管理员符号链接权限）；两者都支持显式指定模式。若使用 cc-switch 等快照托管方式，请以 `scripts/doctor.py` 核对实际运行副本是否与仓库一致。
+说明：`install.sh` 与 `install.ps1` 默认均为 `copy`（克隆仓库后离线复制到客户端，无需符号链接权限）；如需软链可显式 `--mode symlink`（拉代码即生效，属高级选项）。插件市场与 `npx skills` 则为联网下载、无需克隆。若使用 cc-switch 等快照托管方式，请以 `scripts/doctor.py` 核对实际运行副本是否与仓库一致。
 
 ### 2. Windows（PowerShell）
 

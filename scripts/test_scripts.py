@@ -672,11 +672,27 @@ class TestInstallerShell(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertEqual(link.resolve(), (ROOT / "skills" / "writing-professional").resolve())
 
+    def test_default_mode_is_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as home:
+            env = {**os.environ, "HOME": home}
+            r = subprocess.run(
+                ["bash", str(INSTALLER_SH), "--bundle", "core", "--target", "claude"],
+                capture_output=True, text=True, env=env,
+            )
+            self.assertEqual(r.returncode, 0, msg=r.stdout + r.stderr)
+            wc = Path(home) / ".claude" / "skills" / "writing-core"
+            self.assertTrue(wc.is_dir())
+            self.assertFalse(wc.is_symlink())
+            marker = json.loads(
+                (Path(home) / ".claude" / "skills" / ".inkbench-install.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(marker["mode"], "copy")
+
     def test_target_list_whitespace_trimmed(self) -> None:
         with tempfile.TemporaryDirectory() as home:
             env = {**os.environ, "HOME": home}
             r = subprocess.run(
-                ["bash", str(INSTALLER_SH), "--bundle", "core", "--target", " claude , codex "],
+                ["bash", str(INSTALLER_SH), "--bundle", "core", "--target", " claude , codex ", "--mode", "symlink"],
                 capture_output=True,
                 text=True,
                 env=env,

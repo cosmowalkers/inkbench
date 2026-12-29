@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+**安装与文档（1.1.0 后续）**
+- 安装默认改为 `copy`（离线复制安装）：`install.sh` 默认模式 symlink → copy，与 `install.ps1` 一致；`--mode symlink` 保留为高级选项；补默认 copy 回归测试。README 重新编排（一个例子 → 为什么选 InkBench 含同行对比表 → 快速开始 → Skill 全景 → 推荐路径 → 校验与评测 → lite → 贡献 → 文档导航），移除软链方式推广；安装区分联网下载（插件市场/npx）与克隆后离线复制（本地脚本）。
+
 **工程止血（P0）**
 - 安装脚本引入正面包指纹 `metadata.package: inkbench`（14 个 Skill frontmatter），`install.sh`/`install.ps1` 仅替换可确认的自有副本（指纹或 symlink 指向本仓库），同名第三方目录一律备份不删除；补「同名且正文提到 writing-core 但无指纹」回归用例；`install.ps1` 补源前置校验与 `-LiteralPath`；安装写入 `.inkbench-install.json` 留痕（bundle/mode/source）。
 - `check_format.py` 修复：catch/finally 体内合法 localStorage 降级不再误报、非资源标签内联 style 外链漏检、BOM 标题跳级失效；新增 data-src/data-original 懒加载外链、空引用定义、font 简写/pt/rem/em 字号、目录扫描排除、data: 大小写、引号感知标签解析。
