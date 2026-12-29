@@ -7,7 +7,7 @@ description: "撰写产品与界面微文案（UX Writing）：按钮、表单�
 
 帮用户在当前界面里一秒看懂四件事：**现在是什么状态、能做什么、点了会怎样、出错怎么恢复**。界面文案要短，但绝不能为了简短藏掉费用、权限、数据丢失或不可逆后果。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**必须同时遵循 [technical-style.md](../writing-core/references/technical-style.md) 中的界面文案规则**；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**必须遵循 [technical-style.md](../writing-core/references/technical-style.md) 中的界面文案规则**；仅在遇到多渠道适配、规则打架或需要多阶段落盘时，再按需查阅 [channel-presets.md](../writing-core/references/channel-presets.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 或 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
 ## 工作步骤
 
@@ -47,4 +47,4 @@ description: "撰写产品与界面微文案（UX Writing）：按钮、表单�
 - 每个状态的动作、对象、结果和恢复路径清楚；
 - 费用、权限、数据丢失与不可逆限制在用户确认前直接可见，不依赖 hover；
 - 按钮使用“动作 + 对象”，术语与变量占位符全局一致；
-- 涉及高风险状态或整组上线文案时，提示再过一次 `writing-review`。
+- 涉及高风险状态或整组上线文案时，可在回复末尾用一句话提醒用户另行审校，**当前轮次不要预读或联动加载 `writing-review`**。

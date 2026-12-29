@@ -7,7 +7,10 @@ description: "审校已有中文文稿（查事实、结构、渠道、表达与
 
 本 Skill 承担两个清晰分离的模式：**只读审校模式（默认）**与**保真自然化模式**。润色不能替代事实验证，去空话不能削弱事实、限制和作者声音。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；判断断言与冲突读取 [claim-status.md](../writing-core/references/claim-status.md) 和 [conflict-resolution.md](../writing-core/references/conflict-resolution.md)；**进入保真自然化模式时必须读取 [human-editing.md](../writing-core/references/human-editing.md)**；审校技术文档或产品文案时读取 [technical-style.md](../writing-core/references/technical-style.md)；落盘交接时读取 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)），并严格按当前模式最小读取（单次通常只读 1~2 份）：
+- **保真自然化模式**：必读 [human-editing.md](../writing-core/references/human-editing.md)；仅当原文存在数字/口径冲突或高风险承诺时补读 [claim-status.md](../writing-core/references/claim-status.md)；
+- **只读审校模式**：按需读 [claim-status.md](../writing-core/references/claim-status.md)（审校技术/产品文稿补读 [technical-style.md](../writing-core/references/technical-style.md)，遇规则冲突补读 [conflict-resolution.md](../writing-core/references/conflict-resolution.md)）；
+- **仅在用户要求落盘交接时**再读 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
 ## 模式判定（先定性，不混用）
 
