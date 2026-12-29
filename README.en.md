@@ -34,8 +34,8 @@ Windows (PowerShell):
 
 ### Plugin & CLI Distribution (Standalone Repository)
 
-- **Claude Code**: `/plugin marketplace add <owner>/inkbench` → install `inkbench` (14 skills) or `inkbench-core` (9 skills)
-- **Codex / Cursor / Copilot / Gemini CLI**: `npx skills@latest add <owner>/inkbench`
+- **Claude Code**: `/plugin marketplace add cosmowalkers/inkbench` → install `inkbench` (14 skills) or `inkbench-core` (9 skills)
+- **Codex / Cursor / Copilot / Gemini CLI**: `npx skills@latest add cosmowalkers/inkbench`
 
 After installation, run `setup-inkbench` inside your agent to configure `.inkbench/preferences.md` (voice notes, glossary, banned phrases, and delivery mode).
 

@@ -6,11 +6,11 @@ InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零�
 
 | 客户端 | 推荐安装方式 | 目录位置 | 备注 |
 | --- | --- | --- | --- |
-| **Claude Code** | `/plugin marketplace add <owner>/inkbench` 或 `./scripts/install.sh --target claude` | `~/.claude/skills/` | 原生支持 `.claude-plugin/` 与 `disable-model-invocation: true` |
-| **Codex** | `npx skills@latest add <owner>/inkbench` 或 `./scripts/install.sh --target codex` | `~/.codex/skills/` | 完整支持 `SKILL.md` 与 `AGENTS.md` |
-| **Cursor** | `npx skills@latest add <owner>/inkbench` 或 `./scripts/install.sh --target cursor` | `~/.cursor/skills/` | 自动发现 `SKILL.md`；建议同时运行 `setup-inkbench` |
+| **Claude Code** | `/plugin marketplace add cosmowalkers/inkbench` 或 `./scripts/install.sh --target claude` | `~/.claude/skills/` | 原生支持 `.claude-plugin/` 与 `disable-model-invocation: true` |
+| **Codex** | `npx skills@latest add cosmowalkers/inkbench` 或 `./scripts/install.sh --target codex` | `~/.codex/skills/` | 完整支持 `SKILL.md` 与 `AGENTS.md` |
+| **Cursor** | `npx skills@latest add cosmowalkers/inkbench` 或 `./scripts/install.sh --target cursor` | `~/.cursor/skills/` | 自动发现 `SKILL.md`；建议同时运行 `setup-inkbench` |
 | **Antigravity / Gemini CLI** | `./scripts/install.sh --target antigravity` | `~/.gemini/config/skills/` | 兼容 `writing-core` 与全部脚本校验 |
-| **GitHub Copilot CLI / VS Code** | 读取 `.github/plugin.json` 或 `npx skills@latest add <owner>/inkbench` | `~/.agents/skills/` | 同一套 `skills/` 真源 |
+| **GitHub Copilot CLI / VS Code** | 读取 `.github/plugin.json` 或 `npx skills@latest add cosmowalkers/inkbench` | `~/.agents/skills/` | 同一套 `skills/` 真源 |
 | **OpenClaw / 通用 Agent** | `./scripts/install.sh --target openclaw`（或 `--target agents`） | `~/.openclaw/skills/` 或 `~/.agents/skills/` | 支持按需加载单个 Skill（需同带 `writing-core`） |
 
 ## 常用安装命令

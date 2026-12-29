@@ -41,10 +41,10 @@ Windows（PowerShell）：
 .\scripts\install.ps1 -Bundle core -Target codex,claude
 ```
 
-### 方式 2：插件市场 / `npx skills`（拆出独立 GitHub 仓库后即开即用）
+### 方式 2：插件市场 / `npx skills`
 
-- **Claude Code**：`/plugin marketplace add <owner>/inkbench` 后安装 `inkbench`（全量 14 个）或 `inkbench-core`（核心 9 个）
-- **Codex / Cursor / Copilot / Gemini CLI**：`npx skills@latest add <owner>/inkbench`
+- **Claude Code**：`/plugin marketplace add cosmowalkers/inkbench` 后安装 `inkbench`（全量 14 个）或 `inkbench-core`（核心 9 个）
+- **Codex / Cursor / Copilot / Gemini CLI**：`npx skills@latest add cosmowalkers/inkbench`
 
 完整多客户端适配说明见 [docs/clients.md](docs/clients.md)。
 
