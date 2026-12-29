@@ -18,6 +18,7 @@ disable-model-invocation: true
 - 项目级配置：`.inkbench/preferences.md`（以及旧路径 `.cool-writing/preferences.md`）
 - 个人级配置：`${XDG_CONFIG_HOME:-$HOME/.config}/inkbench/preferences.md` 或 `$HOME/.inkbench/preferences.md`
 - 项目术语与约定：根目录 `GLOSSARY.md`、`AGENTS.md`、`CLAUDE.md`
+- **旧写作路由冲突检查**：若项目或用户全局 `AGENTS.md` / `CLAUDE.md` 中存在将中文写作硬路由到其他旧写作 Skill（如 `shuorenhua`、`human-writing`、`tech-doc-style-chinese`、`humanizer-zh`、`pyramid-doc`）的规则，主动提醒用户这些全局规则优先级更高、会拦截 InkBench 自动触发，并给出替换为 InkBench 的建议（未经明确授权不擅自修改全局 `AGENTS.md` / `CLAUDE.md`）。
 
 若已存在旧路径 `.cool-writing/preferences.md`，先告知用户并询问是否迁移到 `.inkbench/preferences.md`。
 

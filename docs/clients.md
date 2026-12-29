@@ -50,3 +50,10 @@ setup-inkbench
 ```
 
 按提示回答最多 3 个问题（作用域、默认场景、可选历史样本与禁用词），即可生成跨客户端共享的 `.inkbench/preferences.md` 或 `~/.inkbench/preferences.md`。
+
+## 与已有写作规则 / 旧 Skill 共存排查
+
+若安装 InkBench 后发现自然提问没有自动触发 `writing-*`，优先检查两处：
+
+1. **全局 `AGENTS.md` / `CLAUDE.md` 优先级更高**：若你在 `~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md` 或仓库 `AGENTS.md` 中写了“通知→某旧 Skill / 博客→某旧 Skill / 润色→某旧 Skill”类强制分支，Agent 会优先服从全局规则而跳过 InkBench。将对应写作分支切换为 InkBench（或交由模型自主路由）即可恢复自然触发。
+2. **清理废弃旧软链**：若此前安装过 `pyramid-doc` 或 `ask-cool-writing`，运行 `./scripts/install.sh --clean-legacy`（Windows 用 `.\scripts\install.ps1 -CleanLegacy`）移除悬空旧软链。
