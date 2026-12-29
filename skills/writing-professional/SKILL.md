@@ -1,0 +1,42 @@
+---
+name: writing-professional
+description: "撰写或重构工作与专业文档：PRD、需求说明、技术方案、调研报告、周报/延期汇报、会议纪要、正式决策邮件与通知、API、教程、操作手册与排障。"
+---
+
+# 专业写作
+
+让读者在最短时间内**做出决策、理解系统或无歧义执行操作**。先锁死事实、边界条件、完成状态与操作顺序，再打磨表达。
+
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；涉及技术与文档规范时读取 [technical-style.md](../writing-core/references/technical-style.md)，按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[channel-presets.md](../writing-core/references/channel-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+
+## 按体裁加载专用指南（渐进披露）
+
+动笔前先判定文档体裁，**只读取对应分支的一份参考**：
+
+- PRD、需求说明、技术方案、架构设计、调研与决策材料 → [references/prd-and-rfc.md](references/prd-and-rfc.md)
+- API 参考、教程、操作手册、迁移指南与故障排查 → [references/ops-and-api.md](references/ops-and-api.md)
+- 周报、日报、项目延期/向上汇报、复盘、会议纪要与正式记录邮件 → [references/reports-and-minutes.md](references/reports-and-minutes.md)
+
+## 工作步骤
+
+1. **定体裁与读者动作**：明确读者是谁、读完要拍板还是执行；若材料严重缺失或主线混乱，先一次性补问最多 3 个关键缺口（或建议先跑 `writing-materials` / `writing-structure`）。
+2. **核验一手事实**：对照代码、配置、测试、UI 或用户提供的原始材料；无法证实的数字、默认值、错误码、SLA 或上线日期统一标为 `待核实`，绝不脑补。
+3. **结论前置成稿**：按对应体裁参考的骨架起草——首屏亮结论、推荐方案或适用范围，再展开依据、步骤、取舍、风险与回滚/失败处理。
+4. **严守时间态与机器可读内容**：严格区分 `已完成`、`进行中`、`计划` 与 `建议`；命令、路径、URL、字段名、配置项、错误原文与代码片段一字不改。
+5. **去噪复核**：删除“随着业务快速发展……”类空泛开场、宣传腔和无增量总结段；确认线性步骤用列表、参数/对比用表格。
+6. **交付**：默认聊天内交付；多阶段落盘模式写入 `{output-root}/content/professional.md`，建议复杂/高风险文档交付前再过一次 `writing-review`。
+
+## 反模式
+
+- **把计划写成已完成**：把“下周准备灰度”写成“已支持灰度发布”，或用“基本完成”掩盖未验收项。
+- **只有理想路径（Happy Path）**：方案不写迁移代价与回滚步骤，教程/排障不写前置权限与失败恢复。
+- **平铺背景藏结论**：给老板或评审会看的文档前 500 字都在回顾立项背景，推荐方案和待拍板项埋在最后。
+- **篡改技术字面量**：把报错原文翻译成中文意译，或顺手把字段名改大小写。
+
+## 完成门禁
+
+- 关键技术与业务断言均可追溯，缺口明确标为 `待核实`；
+- `已完成`、`进行中`、`计划` 和 `建议` 界限清晰；
+- 已按对应体裁补齐必要边界（非目标/取舍/回滚/前置条件/失败处理/待决策项）；
+- 机器可读内容与错误原文零改写；
+- 未覆盖用户原稿。

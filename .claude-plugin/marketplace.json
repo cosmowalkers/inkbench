@@ -1,0 +1,60 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "inkbench",
+  "owner": {
+    "name": "cosmowalkers"
+  },
+  "metadata": {
+    "description": "InkBench（墨台）：反 AI 塑料味的事实驱动中文写作 Skill 集，覆盖专业文档、非虚构长文、UX 文案、日常沟通、营销传播、保真审校与格式校验。",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "inkbench",
+      "description": "InkBench 完整套件（14 个 Skill）：共享底座、初始化引导、总路由、专业/叙事/产品/沟通/营销写作、双模式审校与去 AI 味、格式校验与视觉 brief。",
+      "version": "1.0.0",
+      "author": {
+        "name": "cosmowalkers"
+      },
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/writing-core",
+        "./skills/setup-inkbench",
+        "./skills/ask-inkbench",
+        "./skills/writing-brief",
+        "./skills/writing-materials",
+        "./skills/writing-structure",
+        "./skills/writing-professional",
+        "./skills/writing-communication",
+        "./skills/writing-editorial",
+        "./skills/writing-marketing",
+        "./skills/writing-product",
+        "./skills/writing-review",
+        "./skills/writing-format",
+        "./skills/writing-visual-brief"
+      ]
+    },
+    {
+      "name": "inkbench-core",
+      "description": "InkBench 核心工作与非虚构写作精简包（9 个 Skill）：底座、初始化、路由、材料账本、结构设计、专业文档、非虚构长文、产品文案与双模式审校。",
+      "version": "1.0.0",
+      "author": {
+        "name": "cosmowalkers"
+      },
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/writing-core",
+        "./skills/setup-inkbench",
+        "./skills/ask-inkbench",
+        "./skills/writing-materials",
+        "./skills/writing-structure",
+        "./skills/writing-professional",
+        "./skills/writing-editorial",
+        "./skills/writing-product",
+        "./skills/writing-review"
+      ]
+    }
+  ]
+}

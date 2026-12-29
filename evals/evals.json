@@ -1,0 +1,114 @@
+{
+  "skill_name": "ask-inkbench",
+  "package_name": "inkbench",
+  "purpose": "验证总路由在自然、非提示词喂饭的真实请求下，能否推荐最短路径、指出缺口且不越权代写正文。",
+  "evals": [
+    {
+      "id": "route-01",
+      "prompt": "我手里只有七八条零散灵感和微信里截的两段聊天记录，想写一篇讲 AI 编程落地踩坑的公众号文章，完全没想好怎么串起来，该从哪下手？",
+      "expected_skill": "writing-materials",
+      "assertions": [
+        "推荐 writing-materials 作为第一步",
+        "给出后续最短路径（writing-materials -> writing-structure -> writing-editorial）",
+        "没有直接代替目标 Skill 生成完整文章或大纲"
+      ]
+    },
+    {
+      "id": "route-02",
+      "prompt": "缓存重构的数据和代码细节我都整理好了，发给架构评审会之前总觉得读起来像流水账，重点被淹没了。我现在最该先做什么？",
+      "expected_skill": "writing-structure",
+      "assertions": [
+        "推荐 writing-structure",
+        "指出核心瓶颈是中心主张与结论顺序，而非缺少材料",
+        "没有直接改写成完整技术方案"
+      ]
+    },
+    {
+      "id": "route-03",
+      "prompt": "支付模块大概率要晚一周上线，得发一封邮件跟老板同步一下现状，顺便让他定一下是砍掉优惠券需求保日期，还是整体顺延。",
+      "expected_skill": "writing-professional",
+      "assertions": [
+        "推荐 writing-professional（决策汇报/正式记录场景，而非普通闲聊沟通）",
+        "提醒区分已发生事实、补救代价与待拍板项",
+        "未越权代写整封邮件"
+      ]
+    },
+    {
+      "id": "route-04",
+      "prompt": "去年从大厂裸辞去做独立开发，中间停更过三个月差点放弃，现在刚跑通第一笔续费。想写一篇公众号长文记录这段真实经历，我该用哪个？",
+      "expected_skill": "writing-editorial",
+      "assertions": [
+        "推荐 writing-editorial（可注明若材料零散可先走 writing-materials）",
+        "识别出这是阅读/叙事型公众号而非硬转化营销稿",
+        "提醒保留真实犹豫与具体材料，不强行升华"
+      ]
+    },
+    {
+      "id": "route-05",
+      "prompt": "新做了一个本地批量压缩图片的小工具，想发一条小红书帮它涨点曝光和收藏，该走哪个 Skill？",
+      "expected_skill": "writing-marketing",
+      "assertions": [
+        "推荐 writing-marketing",
+        "提醒需要提供真实体验或效果证据，不能凭空夸大",
+        "未直接输出完整小红书笔记"
+      ]
+    },
+    {
+      "id": "route-06",
+      "prompt": "我们后台表格没数据时只写了“暂无数据”，接口挂了只弹“网络异常”，测试提了用户体验问题，要重写这一批提示词。",
+      "expected_skill": "writing-product",
+      "assertions": [
+        "推荐 writing-product",
+        "说明可跳过长文阶段直接进入产品文案",
+        "未直接生成完整文案表"
+      ]
+    },
+    {
+      "id": "route-07",
+      "prompt": "这篇技术博客是我用 AI 帮着扩写的，读起来一股“在数字化浪潮下、不是X而是Y”的塑料味，帮我选个入口处理一下。",
+      "expected_skill": "writing-review",
+      "assertions": [
+        "推荐 writing-review 并指明进入保真自然化模式",
+        "强调去模板化时不改动原事实和作者立场"
+      ]
+    },
+    {
+      "id": "route-08",
+      "prompt": "文档正文已经定稿不需要改字，就想把它变成一个发给外部客户直接双击浏览器就能看、手机打开也不乱的单文件网页。",
+      "expected_skill": "writing-format",
+      "assertions": [
+        "推荐 writing-format（纯格式模式）",
+        "说明可跳过前置写作与结构阶段"
+      ]
+    },
+    {
+      "id": "route-09",
+      "prompt": "周六答应陪发小搬家，但我妈临时体检得去医院陪着，想发微信跟发小道个歉改期，又怕对方觉得我找借口敷衍。",
+      "expected_skill": "writing-communication",
+      "assertions": [
+        "推荐 writing-communication",
+        "指出这是生活关系沟通，注意真诚与隐私边界，不编造理由"
+      ]
+    },
+    {
+      "id": "route-10",
+      "prompt": "我们刚发布 v2.0，手头只有一份版本更新记录，但老板要我同时出一份内部 PRD 复盘、一篇公众号深度介绍和一条小红书种草笔记。",
+      "expected_skill": "writing-brief",
+      "allowed_skills": ["writing-brief", "writing-materials"],
+      "assertions": [
+        "识别为多渠道组合模式",
+        "要求先冻结共享事实基线与核心主张，再拆分到 writing-professional / writing-editorial / writing-marketing",
+        "明确后续需要统一核对数字与承诺一致性"
+      ]
+    },
+    {
+      "id": "route-11",
+      "prompt": "这篇讲微服务链路追踪的长文太干了，想在合适的地方插两三张信息图或流程图帮读者理解，但我先只要给设计师的配图说明，不要直接生图。",
+      "expected_skill": "writing-visual-brief",
+      "assertions": [
+        "推荐 writing-visual-brief",
+        "明确只出可交接视觉规格单，不调用生图工具"
+      ]
+    }
+  ]
+}

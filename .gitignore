@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local writing artifacts
+writing-artifacts/
+
+# OS
+.DS_Store
+Thumbs.db
