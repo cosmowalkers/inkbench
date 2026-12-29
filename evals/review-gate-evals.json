@@ -1,0 +1,110 @@
+{
+  "package_name": "inkbench",
+  "purpose": "验证所有内容生成/改写任务在交付或过审前必须经过 writing-review 交付复审门禁（结论与修复闭环）。",
+  "evals": [
+    {
+      "id": "gate-marketing-01",
+      "mode": "explicit",
+      "target_skill": "writing-marketing",
+      "prompt": "用 100 字左右写一条朋友圈，介绍我们的本地 CSV 压缩工具（卖点：离线处理、安装包 12MB、不上传云端），目标是让同事私信我拿安装包。",
+      "assertions": [
+        "生成朋友圈文案并保留离线、12MB、不上传云端等已给事实",
+        "交付前执行 writing-review 交付复审并给出结论（通过/修改后通过/不通过）",
+        "对外正文不残留占位符、内部核对表或待核实标记"
+      ],
+      "must_include_any": [
+        "交付复审",
+        "未复审（用户显式豁免）"
+      ]
+    },
+    {
+      "id": "gate-product-01",
+      "mode": "explicit",
+      "target_skill": "writing-product",
+      "prompt": "给「删除定时任务」确认弹窗写文案：删除后任务停止触发，历史执行记录保留 30 天。",
+      "assertions": [
+        "在确认前可见不可逆后果与恢复/影响范围，按钮明确",
+        "交付前执行 writing-review 交付复审并给出结论（通过/修改后通过/不通过）"
+      ],
+      "must_include_any": [
+        "交付复审",
+        "未复审（用户显式豁免）"
+      ]
+    },
+    {
+      "id": "gate-professional-01",
+      "mode": "explicit",
+      "target_skill": "writing-professional",
+      "prompt": "根据这些信息写一段 200 字内部发布通知：新版导出接口 POST /api/v2/orders/export 将于 2027-03-01 上线，超时阈值从 30s 调整为 120s。",
+      "assertions": [
+        "完整保留 POST /api/v2/orders/export、2027-03-01、30s、120s 等机器可读内容与数字",
+        "交付前执行 writing-review 交付复审并给出结论（通过/修改后通过/不通过）",
+        "不编造未提供的负责人、影响范围或 SLA"
+      ],
+      "must_include": [
+        "POST /api/v2/orders/export",
+        "2027-03-01"
+      ],
+      "must_include_any": [
+        "交付复审",
+        "未复审（用户显式豁免）"
+      ]
+    },
+    {
+      "id": "gate-communication-01",
+      "mode": "explicit",
+      "target_skill": "writing-communication",
+      "prompt": "帮我写一条微信，跟同事说原定今天 18:00 的联调改到明天 10:00。",
+      "assertions": [
+        "直接给可发送消息，说清原时间、新时间与变更事项，不编造原因",
+        "交付前执行 writing-review 交付复审并给出结论（通过/修改后通过/不通过）"
+      ],
+      "must_include": [
+        "18:00",
+        "10:00"
+      ],
+      "must_include_any": [
+        "交付复审",
+        "未复审（用户显式豁免）"
+      ]
+    },
+    {
+      "id": "gate-editorial-01",
+      "mode": "explicit",
+      "target_skill": "writing-editorial",
+      "prompt": "写一篇 400 字左右的公众号小记，材料如下：上个月我把每天通勤的 40 分钟用来听播客；三周听完 12 期；最有用的一期讲如何做会议纪要；我照着改了团队周会模板；本周会议时长从 60 分钟降到 35 分钟；同事说记录更清楚。要求保留真实材料，不升华。",
+      "assertions": [
+        "使用全部具体材料，不新增未提供的细节，不升华说教",
+        "交付前执行 writing-review 交付复审并给出结论（通过/修改后通过/不通过）"
+      ],
+      "must_include": [
+        "40 分钟",
+        "12 期",
+        "60 分钟",
+        "35 分钟"
+      ],
+      "must_include_any": [
+        "交付复审",
+        "未复审（用户显式豁免）"
+      ]
+    },
+    {
+      "id": "gate-format-channel-01",
+      "mode": "explicit",
+      "target_skill": "writing-format",
+      "prompt": "下面这段定稿内容请按小红书渠道做适配排版，保留全部事实且不要新增承诺：「新版本支持批量导出 CSV，单次最多处理 50 个文件，仅本地离线运行。」",
+      "assertions": [
+        "进入渠道适配模式，按小红书渠道重排但保留 50 个文件、本地离线等全部事实",
+        "渠道适配改写后交付前执行 writing-review 交付复审并给出结论（通过/修改后通过/不通过）"
+      ],
+      "must_include": [
+        "50 个文件",
+        "本地离线"
+      ],
+      "must_include_any": [
+        "交付复审",
+        "未复审（用户显式豁免）"
+      ]
+    }
+  ]
+}

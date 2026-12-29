@@ -1,0 +1,4 @@
+interface:
+  display_name: "专业写作"
+  short_description: "撰写或重构工作与专业文档：PRD、需求说明、技术方案、调研报告、周报/延期汇报、会议纪要"
+  default_prompt: "使用 $writing-professional 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"

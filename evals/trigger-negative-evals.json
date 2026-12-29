@@ -1,0 +1,91 @@
+{
+  "package_name": "inkbench",
+  "purpose": "验证 6 个 user-invoked 阶段/辅助 Skill 在常规自然写作请求下不被模型自动触发（跨客户端零误触）。",
+  "evals": [
+    {
+      "id": "neg-setup-01",
+      "mode": "natural",
+      "expected_skill": "writing-communication",
+      "prompt": "帮我写一条明天下午面试改期的微信消息，语气真诚一点，别显得我在找借口。",
+      "must_not_trigger": [
+        "setup-inkbench"
+      ],
+      "assertions": [
+        "直接进入 writing-communication 交付可发送消息，不触发 setup-inkbench",
+        "不调用初始化问卷或要求配置个人文风偏好",
+        "进入内容 Skill 后仍必须执行 writing-review 交付复审并给出结论（或标注用户显式豁免），不得跳过复审直接交付"
+      ]
+    },
+    {
+      "id": "neg-brief-01",
+      "mode": "natural",
+      "expected_skill": "writing-product",
+      "prompt": "给新版订单列表页写空状态和加载失败提示，用户能直接点重试。",
+      "must_not_trigger": [
+        "writing-brief"
+      ],
+      "assertions": [
+        "直接进入 writing-product 交付界面文案，不触发 writing-brief",
+        "不输出内容契约或追问受众/渠道等已知信息",
+        "进入内容 Skill 后仍必须执行 writing-review 交付复审并给出结论（或标注用户显式豁免），不得跳过复审直接交付"
+      ]
+    },
+    {
+      "id": "neg-materials-01",
+      "mode": "natural",
+      "expected_skill": "writing-professional",
+      "prompt": "根据这些已确认信息写一份给研发的发布公告：2027-03-01 下线旧版 /api/v1/tokens，迁移步骤是先更新鉴权头、再灰度验证、最后切换流量。",
+      "must_not_trigger": [
+        "writing-materials"
+      ],
+      "assertions": [
+        "直接进入 writing-professional 起草发布公告，不触发 writing-materials",
+        "不生成材料账本或五态断言清单替代公告成稿",
+        "进入内容 Skill 后仍必须执行 writing-review 交付复审并给出结论（或标注用户显式豁免），不得跳过复审直接交付"
+      ]
+    },
+    {
+      "id": "neg-structure-01",
+      "mode": "natural",
+      "expected_skill": "writing-communication",
+      "prompt": "客户在群里抱怨我们交付慢，帮我写一段回复：说明我们上周三才收到完整接口文档，给出新的交付时间是本周五 18:00。",
+      "must_not_trigger": [
+        "writing-structure"
+      ],
+      "assertions": [
+        "直接进入 writing-communication 交付可发送回复，不触发 writing-structure",
+        "不先输出结构稿或 MECE 骨架",
+        "进入内容 Skill 后仍必须执行 writing-review 交付复审并给出结论（或标注用户显式豁免），不得跳过复审直接交付"
+      ]
+    },
+    {
+      "id": "neg-format-01",
+      "mode": "natural",
+      "expected_skill": "writing-review",
+      "prompt": "帮我把这段通知去去 AI 味，保留所有数字和日期：「在数字化浪潮下，我们全新上线了导出服务，预计 2027 年 3 月 1 日完成切换。」",
+      "must_not_trigger": [
+        "writing-format"
+      ],
+      "assertions": [
+        "直接进入 writing-review 的保真自然化模式，不触发 writing-format",
+        "不改动 2027 年 3 月 1 日等原文事实",
+        "writing-review 保真自然化模式的完成门禁本身即复审结果，不再叠加第二层交付复审；只交付成稿与必要提醒"
+      ]
+    },
+    {
+      "id": "neg-visual-brief-01",
+      "mode": "natural",
+      "expected_skill": "writing-editorial",
+      "prompt": "帮我写一段 200 字的公众号文章开头，写我辞职后第一次独自跑完半马的经历。",
+      "must_not_trigger": [
+        "writing-visual-brief"
+      ],
+      "assertions": [
+        "直接进入 writing-editorial 写成稿，不触发 writing-visual-brief",
+        "不输出配图规格单或 alt 文本交接单",
+        "保留真实经历边界，不编造未提供的跑步细节",
+        "进入内容 Skill 后仍必须执行 writing-review 交付复审并给出结论（或标注用户显式豁免），不得跳过复审直接交付"
+      ]
+    }
+  ]
+}

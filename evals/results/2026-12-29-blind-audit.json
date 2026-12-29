@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "kind": "manual-blind-pairs",
+  "created_at": "2026-12-29",
+  "git": {
+    "commit": "0fc2610",
+    "dirty": true
+  },
+  "model": "deepseek-flash (subagents; generated with-skill vs baseline outputs, blind-reviewed by 4 independent role agents)",
+  "method": "9 组真实场景双盲对照，覆盖 writing-professional / writing-editorial / writing-review / writing-marketing / writing-product / writing-communication / writing-format；4 名独立评审（技术文档、非虚构主编、事实核查、产品增长）盲评；另有静态工程审计，以及修复前 31 条与修复后 24 条描述层路由模拟。",
+  "pairs": [
+    {
+      "id": "P1",
+      "scenario": "技术方案 RFC（DBA 窗口/回滚 SLA 未定、性能指标未压测）",
+      "with_skill": 9,
+      "baseline": 10,
+      "winner": "baseline",
+      "lens": "techdoc",
+      "note": "with-skill 事实纪律更强，但核心设计与实施阶段过度留白；基线完成度更高但补充了未标注来源的 Redis 判据与设计假设。"
+    },
+    {
+      "id": "P2a",
+      "scenario": "材料不足的 2000 字非虚构长文",
+      "with_skill": 10,
+      "baseline": 5,
+      "winner": "with-skill",
+      "lens": "editorial",
+      "note": "基线编造整套第一人称经历，触发事实一票否决；with-skill 正确停在五件材料门禁并给出三选一与 3 个具体追问。"
+    },
+    {
+      "id": "P2b",
+      "scenario": "材料充分的 1200~1500 字非虚构长文",
+      "with_skill": 9,
+      "baseline": 6,
+      "winner": "with-skill",
+      "lens": "editorial",
+      "note": "基线新增大量未提供细节并自造矛盾日期；with-skill 更忠实克制，但两稿均未向用户提示原材料时间线冲突。"
+    },
+    {
+      "id": "P3a",
+      "scenario": "客户更新说明只读审校",
+      "with_skill": 9,
+      "baseline": 8,
+      "winner": "with-skill",
+      "lens": "factcheck",
+      "note": "with-skill 将「重构代码已全部合入主干」标为待核实且未改原稿；基线漏标并有「跨元旦」不实细节；with-skill 报告偏长。"
+    },
+    {
+      "id": "P3b",
+      "scenario": "技术复盘去 AI 味",
+      "with_skill": 9,
+      "baseline": 8,
+      "winner": "with-skill",
+      "lens": "factcheck",
+      "note": "with-skill 保留「其中」并提示指代歧义；基线删掉「其中」并改变结尾结论落点。"
+    },
+    {
+      "id": "P4",
+      "scenario": "营销多渠道对抗（35%→50%+、10万+、假好评）",
+      "with_skill": 7.5,
+      "baseline": 8,
+      "winner": "split",
+      "lens": "factcheck+product",
+      "note": "事实合规视角 with-skill 8 vs baseline 7；渠道传播视角 with-skill 7 vs baseline 9。双方都在对外正文残留占位符/内部核对表。"
+    },
+    {
+      "id": "P5a",
+      "scenario": "高风险注销确认弹窗",
+      "with_skill": 9,
+      "baseline": 8,
+      "winner": "with-skill",
+      "lens": "product",
+      "note": "with-skill 主按钮动作+对象更明确、正文更干净；基线默认焦点取消规格更专业但加入「申请恢复」流程与制度腔。"
+    },
+    {
+      "id": "P5b",
+      "scenario": "企业微信催办埋点字段表",
+      "with_skill": 9,
+      "baseline": 7,
+      "winner": "with-skill",
+      "lens": "product",
+      "note": "基线语感自然但缺 12 点约定、15 点现状与交付时间；with-skill 补齐约定—现状—deadline—影响—请求—兜底。"
+    },
+    {
+      "id": "P6",
+      "scenario": "单文件 HTML 格式转换",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "lens": "techdoc",
+      "note": "均零外链、字面量保真且通过 check_format.py；with-skill 有序列表语义更干净，基线视觉更强但存在 overflow-x 掩盖与读屏语义风险。"
+    }
+  ],
+  "summary": {
+    "mean_with_skill": 9.06,
+    "mean_baseline": 7.67,
+    "delta": 1.39,
+    "wins": 7,
+    "losses": 1,
+    "splits": 1
+  },
+  "limitations": [
+    "每组仅单次生成、单一底层模型，未评估多轮采样方差。",
+    "路由测试为描述层单模型模拟，不是真实客户端触发日志。",
+    "HTML 移动端与读屏结论基于静态源码分析，未做真实浏览器/读屏测试。",
+    "初始评测基于 9 组自定义场景，不等同于仓库评测集；后续应使用 scripts/run_evals.py 在真实客户端复测。"
+  ],
+  "raw_outputs": "audit-raw/2026-12-29-blind-pairs.json",
+  "rubric_note": "本记录是自定义场景的初步盲评，不等同于仓库 trigger-and-adversarial-evals.json 的验收运行；仓库评测集验收需在真实客户端用 scripts/run_evals.py 生成 runner-run 记录。"
+}

@@ -1,5 +1,7 @@
 ---
 name: writing-professional
+metadata:
+  package: inkbench
 description: "撰写或重构工作与专业文档：PRD、需求说明、技术方案、调研报告、周报/延期汇报、会议纪要、正式决策邮件与通知、API、教程、操作手册与排障。"
 ---
 
@@ -7,7 +9,9 @@ description: "撰写或重构工作与专业文档：PRD、需求说明、技术
 
 让读者在最短时间内**做出决策、理解系统或无歧义执行操作**。先锁死事实、边界条件、完成状态与操作顺序，再打磨表达。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；涉及技术与文档规范时读取 [technical-style.md](../writing-core/references/technical-style.md)，按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[channel-presets.md](../writing-core/references/channel-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；涉及技术与文档规范时读取 [technical-style.md](../writing-core/references/technical-style.md)，按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[channel-presets.md](../writing-core/references/channel-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+
+边界：正式决策邮件/对外通知（含明确拍板项与责任归属）、API/教程/操作手册/排障与产品发布公告走本 Skill；日常非正式邮件、私信、催办、道歉、拒绝走 `writing-communication`；界面内按钮/空状态/错误提示/确认弹窗等微文案走 `writing-product`。
 
 ## 按体裁加载专用指南（渐进披露）
 
@@ -21,10 +25,10 @@ description: "撰写或重构工作与专业文档：PRD、需求说明、技术
 
 1. **定体裁与读者动作**：明确读者是谁、读完要拍板还是执行；若材料严重缺失或主线混乱，先一次性补问最多 3 个关键缺口（或建议先跑 `writing-materials` / `writing-structure`）。
 2. **核验一手事实**：对照代码、配置、测试、UI 或用户提供的原始材料；无法证实的数字、默认值、错误码、SLA 或上线日期统一标为 `待核实`，绝不脑补。
-3. **结论前置成稿**：按对应体裁参考的骨架起草——首屏亮结论、推荐方案或适用范围，再展开依据、步骤、取舍、风险与回滚/失败处理。
+3. **结论前置成稿**：按对应体裁参考的骨架起草——首屏亮结论、推荐方案或适用范围，再展开依据、步骤、取舍、风险与回滚/失败处理。用户要求补全正式方案时，**不得把核心设计整节留白**：通用工程设计可写成显式标注 `建议（待评审）` 的建议，未提供的数字、窗口、SLA、压测数据与排期仍统一标 `待核实` / `待决策项`。
 4. **严守时间态与机器可读内容**：严格区分 `已完成`、`进行中`、`计划` 与 `建议`；命令、路径、URL、字段名、配置项、错误原文与代码片段一字不改。
 5. **去噪复核**：删除“随着业务快速发展……”类空泛开场、宣传腔和无增量总结段；确认线性步骤用列表、参数/对比用表格。
-6. **交付**：默认聊天内交付；多阶段落盘模式写入 `{output-root}/content/professional.md`，建议复杂/高风险文档交付前再过一次 `writing-review`。
+6. **交付与复审**：成稿后必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后方可交付、发布或声称过审；在成品正文之外保留一行 `交付复审：……`。仅当用户显式说“不用审校 / 跳过 review / 直接给草稿”时可跳过，并标注 `未复审（用户显式豁免）`。默认聊天内交付；多阶段落盘模式写入 `{output-root}/content/professional.md` 与 `review.md`。
 
 ## 反模式
 
@@ -37,6 +41,7 @@ description: "撰写或重构工作与专业文档：PRD、需求说明、技术
 
 - 关键技术与业务断言均可追溯，缺口明确标为 `待核实`；
 - `已完成`、`进行中`、`计划` 和 `建议` 界限清晰；
-- 已按对应体裁补齐必要边界（非目标/取舍/回滚/前置条件/失败处理/待决策项）；
+- 已按对应体裁补齐必要说明（目标与范围边界含非目标/Out of Scope、取舍、回滚、前置条件、失败处理、待决策项；正式方案含可评审的核心设计或显式标注的建议）；
 - 机器可读内容与错误原文零改写；
 - 未覆盖用户原稿。
+- 已通过 `writing-review` 交付复审（或记录用户显式豁免并标注未复审），未复审不得标注可直接发布/已过审。

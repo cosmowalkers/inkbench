@@ -1,5 +1,7 @@
 ---
 name: writing-communication
+metadata:
+  package: inkbench
 description: "撰写生活与工作日常非正式沟通消息：私信、请假、催办、拒绝、道歉、邀请、感谢、祝福、日常邮件与冲突缓和。"
 ---
 
@@ -7,7 +9,9 @@ description: "撰写生活与工作日常非正式沟通消息：私信、请假
 
 让对方一眼看懂三件事：**发生了什么、需要对方做什么、关系/事项下一步怎么走**。沟通文案不替用户操纵情绪，也不把推测包装成事实。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+
+边界：日常非正式沟通与关系维护（私信、催办、请假、道歉、拒绝、冲突缓和）走本 Skill；需要正式拍板项、责任归属或对外正式记录的通知/决策邮件走 `writing-professional`。
 
 ## 工作步骤
 
@@ -17,7 +21,7 @@ description: "撰写生活与工作日常非正式沟通消息：私信、请假
 4. **敏感场景走“四步结构”**（道歉、拒绝、延期、催办、冲突缓和）：
    - `事实/现状` → `明确影响` → `自身承担或边界` → `具体下一步`。
 5. **给一个首选推荐版**：仅当语气强弱会实质改变关系或结果时，附 1~2 个差异明确的备选（如“更直接版 / 更温和版”），并说明各自适用前提。
-6. **交付与自查**：单条日常消息默认直接交付可复制正文，不附带大段写作说明；涉及公开发布、多人通知或重大承诺时，仅在文末一句话提醒另行审校（当前轮次不要预读 `writing-review`）；多阶段落盘模式写入 `{output-root}/content/communication.md`。
+6. **交付与复审**：所有生成/改写的消息在交付前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成轻量过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后再直接交付可复制正文，不附带大段写作说明，并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。多阶段落盘模式写入 `{output-root}/content/communication.md` 与 `review.md`。
 
 ## 正反例对照
 
@@ -51,3 +55,4 @@ description: "撰写生活与工作日常非正式沟通消息：私信、请假
 - 对象、核心请求、截止时间和下一步清晰；
 - 语气匹配双方关系，无甩锅、道德绑架或过度解释；
 - 未替用户编造理由、承诺或对方心理，未泄露无关隐私。
+- 已通过 `writing-review` 交付复审（或记录用户显式豁免并标注未复审）。

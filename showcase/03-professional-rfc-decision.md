@@ -1,6 +1,6 @@
-# 对照样板 03：架构评审技术方案（结论先行与取舍 vs 平铺背景）
+# 示意对照样板 03：架构评审技术方案（结论先行与取舍 vs 平铺背景）
 
-> 说明：本样板对照同一组 RFC 框架要点，展示 InkBench `writing-professional` 结合 [prd-and-rfc.md](../skills/writing-professional/references/prd-and-rfc.md) 的输出结构差异。
+> 说明：本样板为手写示意样例，展示 InkBench `writing-professional` 结合 [prd-and-rfc.md](../skills/writing-professional/references/prd-and-rfc.md) 的预期结构差异，**不是实际模型运行记录**；真实行为评测请使用 `evals/` 与 `scripts/run_evals.py`。
 
 ## 输入要点
 
@@ -19,6 +19,9 @@
 3. **风险、回滚与待决策项**：
    - 数据库迁移窗口：`[待核实]`（需 DBA 评审前确认）；
    - 回滚 SLA：`[待核实]`（需明确双写切回或只读降级阈值）；
-   - 评审会待拍板项：是否批准方案 A 的 1 期范围（非目标：本期不拆库存服务）。
+   - 评审会待拍板项：是否批准方案 A 的 1 期范围；
+   - 目标与范围边界：本期不拆库存服务（非目标 / Out of Scope）。
 
 **关键增量**：评审人 30 秒看清推荐结论、放弃理由与待拍板项，且绝不替作者编造未和 DBA 对齐的时间窗口与 SLA。
+
+> 交付复审：通过（writing-review）。本样例为示意输出，真实运行时由 `writing-review` 交付复审给出结论。

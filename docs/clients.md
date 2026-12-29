@@ -31,6 +31,8 @@ InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零�
 ./scripts/install.sh --dry-run
 ```
 
+说明：`install.sh` 默认 `--mode symlink`（拉代码即生效），`install.ps1` 默认 `-Mode copy`（Windows 无需管理员符号链接权限）；两者都支持显式指定模式。若使用 cc-switch 等快照托管方式，请以 `scripts/doctor.py` 核对实际运行副本是否与仓库一致。
+
 ### 2. Windows（PowerShell）
 
 ```powershell
@@ -55,5 +57,35 @@ setup-inkbench
 
 若安装 InkBench 后发现自然提问没有自动触发 `writing-*`，优先检查两处：
 
-1. **全局 `AGENTS.md` / `CLAUDE.md` 优先级更高**：若你在 `~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md` 或仓库 `AGENTS.md` 中写了“通知→某旧 Skill / 博客→某旧 Skill / 润色→某旧 Skill”类强制分支，Agent 会优先服从全局规则而跳过 InkBench。将对应写作分支切换为 InkBench（或交由模型自主路由）即可恢复自然触发。
+1. **全局 `AGENTS.md` / `CLAUDE.md` 优先级更高**：若你在 `~/.dsh/AGENTS.md`、`~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md`、`~/.agents/AGENTS.md` 或仓库 `AGENTS.md` / `CLAUDE.md` 中写了“通知→某旧 Skill / 博客→某旧 Skill / 润色→某旧 Skill”类强制分支，Agent 会优先服从全局规则而跳过 InkBench。将对应写作分支切换为 InkBench（或交由模型自主路由）即可恢复自然触发。
 2. **清理废弃旧软链**：若此前安装过 `pyramid-doc` 或 `ask-cool-writing`，运行 `./scripts/install.sh --clean-legacy`（Windows 用 `.\scripts\install.ps1 -CleanLegacy`）移除悬空旧软链。
+
+### 旧写作路由迁移映射（由用户显式决定是否修改）
+
+| 旧写作 Skill | 典型触发场景 | 建议的 InkBench 分支 |
+| --- | --- | --- |
+| `shuorenhua` | 通知 / 周报 / 更新说明 / 沟通消息 | `writing-professional`（正式汇报与决策邮件）或 `writing-communication`（非正式消息） |
+| `tech-doc-style-chinese` | 技术文档 / PRD / API / 操作手册 / 产品与界面文案 | `writing-professional` / `writing-product` |
+| `human-writing` | 博客 / 公众号长文 / 科普 / 经验分享 / 口播 | `writing-editorial`（多渠道推广走 `writing-marketing`） |
+| `humanizer-zh` | 成稿审校 / 去 AI 味 / 去模板化 | `writing-review`（交付复审 / 只读审校 / 保真自然化） |
+| `pyramid-doc` | 大纲 / 结构不清 | `writing-structure` |
+| `ask-cool-writing` | 不确定从哪开始 / 多阶段 / 多渠道 | `ask-inkbench`（轻量总路由） |
+
+`setup-inkbench` 与只读脚本 `python3 scripts/doctor.py` 都会检查上述全局文件并提示冲突，但**不会自动修改**；需由用户显式授权后替换。
+
+### 安装副本漂移与同步
+
+若客户端目录由 `cc-switch` 等工具以复制快照方式管理（例如 `~/.claude/skills/writing-*` 指向 `~/.cc-switch/skills/writing-*`），仓库更新不会自动同步到运行副本。运行：
+
+```bash
+python3 scripts/doctor.py
+python3 scripts/doctor.py --strict   # 有缺失、漂移或旧路由冲突时返回非 0
+```
+
+按 `doctor` 报告重新复制快照，或改用 `./scripts/install.sh --mode symlink` 统一切换为指向本仓库的软链。注意：`install.sh` 默认会替换同名 InkBench 目录/软链；遇到非 InkBench 同名目录或符号链接时会先备份为 `*.bak.<timestamp>`，不会直接删除。
+
+### Codex 原生调用与不能装 Skill 的客户端
+
+- 每个 Skill 带 `agents/openai.yaml`（display_name / short_description / default_prompt；user-invoked 标 `allow_implicit_invocation: false`），供 Codex 原生识别与调用。
+- ChatGPT / 豆包 / 千问 / DeepSeek 网页版等不支持 `SKILL.md` 的客户端，粘贴 `dist/inkbench-lite.md` 分割线后的五条核心规则即可。
+- 安装器按 frontmatter `metadata.package: inkbench` 正指纹识别自有副本，并在客户端目录写 `.inkbench-install.json` 记录 bundle/mode/source；`doctor.py` 据此精确判定缺装，无留痕时回退启发式。

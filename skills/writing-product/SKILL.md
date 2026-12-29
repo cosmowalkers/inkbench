@@ -1,5 +1,7 @@
 ---
 name: writing-product
+metadata:
+  package: inkbench
 description: "撰写产品与界面微文案（UX Writing）：按钮、表单、空状态、错误提示、确认弹窗、帮助文案、onboarding 与版本更新说明。"
 ---
 
@@ -7,7 +9,7 @@ description: "撰写产品与界面微文案（UX Writing）：按钮、表单�
 
 帮用户在当前界面里一秒看懂四件事：**现在是什么状态、能做什么、点了会怎样、出错怎么恢复**。界面文案要短，但绝不能为了简短藏掉费用、权限、数据丢失或不可逆后果。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**必须遵循 [technical-style.md](../writing-core/references/technical-style.md) 中的界面文案规则**；仅在遇到多渠道适配、规则打架或需要多阶段落盘时，再按需查阅 [channel-presets.md](../writing-core/references/channel-presets.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 或 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**必须遵循 [technical-style.md](../writing-core/references/technical-style.md) 中的界面文案规则**；仅在遇到多渠道适配、规则打架或需要多阶段落盘时，再按需查阅 [channel-presets.md](../writing-core/references/channel-presets.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md) 或 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
 ## 工作步骤
 
@@ -18,7 +20,7 @@ description: "撰写产品与界面微文案（UX Writing）：按钮、表单�
    - **错误提示**：写清「发生了什么 + 影响什么 + 怎么恢复」（用户无法自行恢复时说明当前状态、下一步或联系渠道）；
    - **高风险确认弹窗**：在确认前直接呈现对象、后果（费用/权限/数据丢失）和是否可撤销，次要取消动作清晰可见。
 4. **全局术语一致性自检**：同一产品内同一动作、同一对象、变量占位符、快捷键、字段名和错误码保持完全一致；不依赖 hover 暴露关键限制。
-5. **输出**：默认聊天内用结构化表格交付（或遵循项目既有 i18n/文案格式）；落盘模式写入 `{output-root}/content/product.md`。
+5. **输出与复审**：默认聊天内用结构化表格交付（或遵循项目既有 i18n/文案格式）；交付前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后方可交付或过审，并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。落盘模式写入 `{output-root}/content/product.md` 与 `review.md`。
 
 ## 正反例对照
 
@@ -47,4 +49,4 @@ description: "撰写产品与界面微文案（UX Writing）：按钮、表单�
 - 每个状态的动作、对象、结果和恢复路径清楚；
 - 费用、权限、数据丢失与不可逆限制在用户确认前直接可见，不依赖 hover；
 - 按钮使用“动作 + 对象”，术语与变量占位符全局一致；
-- 涉及高风险状态或整组上线文案时，可在回复末尾用一句话提醒用户另行审校，**当前轮次不要预读或联动加载 `writing-review`**。
+- 已通过 `writing-review` 交付复审（或记录用户显式豁免并标注未复审）；未复审不得标记为可直接上线/已过审。

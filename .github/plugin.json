@@ -1,6 +1,6 @@
 {
   "name": "inkbench",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "InkBench (墨台): evidence-first, anti-slop Chinese writing skill suite.",
   "license": "MIT",
   "skills": [

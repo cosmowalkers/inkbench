@@ -53,6 +53,58 @@ require_value() {
   fi
 }
 
+trim_spaces() {
+  local value="$1"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "$value"
+}
+
+is_inkbench_skill_dir() {
+  local dir="$1"
+  [[ -f "${dir}/SKILL.md" ]] || return 1
+  local base name fm
+  base="$(basename "$dir")"
+  # Only trust the YAML frontmatter (lines between the first pair of ---), never the body.
+  fm="$(sed -n '2,/^---[[:space:]]*$/p' "${dir}/SKILL.md" | sed '$d')"
+  name="$(printf '%s\n' "$fm" | sed -n 's/^name:[[:space:]]*//p' | head -n 1 | tr -d '"'"'"'')"
+  [[ "$name" == "$base" ]] || return 1
+  # Positive package fingerprint; a foreign same-name skill that merely mentions
+  # writing-core in its body must NOT be treated as ours.
+  printf '%s\n' "$fm" | grep -qE '^[[:space:]]*package:[[:space:]]*inkbench[[:space:]]*$' || return 1
+  return 0
+}
+
+# Replace an existing InkBench install safely; back up foreign same-name paths instead of deleting them.
+remove_existing_dst() {
+  local dst="$1"
+  if [[ ! -e "$dst" && ! -L "$dst" ]]; then
+    return 0
+  fi
+  if [[ -L "$dst" ]]; then
+    local link_target
+    link_target="$(readlink "$dst")"
+    if [[ "$link_target" != /* ]]; then
+      link_target="$(cd "$(dirname "$dst")" && pwd)/${link_target}"
+    fi
+    if [[ -d "$link_target" ]] && { is_inkbench_skill_dir "$link_target" || [[ "$link_target" == "${SKILLS_DIR}/"* ]]; }; then
+      rm -f "$dst"
+      return 0
+    fi
+    local backup="${dst}.bak.$(date +%Y%m%d%H%M%S).$$"
+    mv "$dst" "$backup"
+    echo "  [backup] 目标已存在非 InkBench 软链，已备份到 ${backup}" >&2
+    return 0
+  fi
+  if [[ -d "$dst" ]] && is_inkbench_skill_dir "$dst"; then
+    rm -rf "$dst"
+    return 0
+  fi
+  local backup="${dst}.bak.$(date +%Y%m%d%H%M%S).$$"
+  mv "$dst" "$backup"
+  echo "  [backup] 目标已存在非 InkBench 内容，已备份到 ${backup}" >&2
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --bundle)
@@ -131,7 +183,7 @@ elif [[ "$TARGETS" == "auto" ]]; then
 else
   IFS=',' read -r -a RAW_TARGETS <<< "$TARGETS"
   for item in "${RAW_TARGETS[@]}"; do
-    trimmed="$(echo "$item" | xargs)"
+    trimmed="$(trim_spaces "$item")"
     [[ -n "$trimmed" ]] && SELECTED_TARGETS+=("$trimmed")
   done
 fi
@@ -172,6 +224,9 @@ for idx in "${!SELECTED_TARGETS[@]}"; do
 
   if [[ $DRY_RUN -eq 0 ]]; then
     mkdir -p "$dest_root"
+    printf '{"package":"inkbench","bundle":"%s","mode":"%s","source":"%s","installed_at":"%s"}\n' \
+      "$BUNDLE" "$MODE" "$SKILLS_DIR" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+      > "${dest_root}/.inkbench-install.json"
   fi
 
   if [[ $CLEAN_LEGACY -eq 1 ]]; then
@@ -195,12 +250,12 @@ for idx in "${!SELECTED_TARGETS[@]}"; do
       echo "  [dry-run] ${MODE} ${src} -> ${dst}"
     elif [[ "$MODE" == "symlink" ]]; then
       # Avoid nested symlink inside an existing non-symlink directory (e.g. switching from copy -> symlink)
-      if [[ -e "$dst" && ! -L "$dst" ]]; then
-        rm -rf "$dst"
+      if [[ -e "$dst" || -L "$dst" ]]; then
+        remove_existing_dst "$dst"
       fi
       ln -sfn "$src" "$dst"
     else
-      rm -rf "$dst"
+      remove_existing_dst "$dst"
       cp -R "$src" "$dst"
     fi
   done

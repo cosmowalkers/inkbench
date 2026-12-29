@@ -1,6 +1,8 @@
 ---
 name: writing-format
-description: "仅在用户显式要求将已定稿内容做格式转换（Markdown、单文件 HTML、既有模板或渠道排版）时执行，默认保真不改写事实。"
+metadata:
+  package: inkbench
+description: "仅在用户显式调用或明确要求将已定稿内容做格式转换（Markdown、单文件 HTML、既有模板或渠道排版）时执行，默认保真不改写事实，不承担营销渠道策划。"
 disable-model-invocation: true
 ---
 
@@ -8,12 +10,12 @@ disable-model-invocation: true
 
 负责呈现形式与发布适配，不重新发明内容。先明确区分**纯格式模式**与**渠道适配模式**，避免借排版之名私加卖点、CTA 或篡改事实。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[technical-style.md](../writing-core/references/technical-style.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md)、[artifact-contract.md](../writing-core/references/artifact-contract.md) 和 [conflict-resolution.md](../writing-core/references/conflict-resolution.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[technical-style.md](../writing-core/references/technical-style.md)、[typography.md](../writing-core/references/typography.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md)、[artifact-contract.md](../writing-core/references/artifact-contract.md) 和 [conflict-resolution.md](../writing-core/references/conflict-resolution.md)。
 
 ## 模式判定（必须先定性）
 
 - **纯格式模式（默认）**：用户要转 Markdown、整理标题层级/表格/代码块、套既有模板或转单文件 HTML。**只动结构呈现与视觉层级，严禁新增或改写 CTA、话题标签、卖点、结论和数字**。
-- **渠道适配模式**：仅当用户明确要求把正文改写成某渠道发布稿（如“改成小红书 / 朋友圈 / 口播稿”）时启用。允许调整顺序、分段、长度、CTA 与标签，但**必须冻结并列出共享事实、渠道特有处理、新增 CTA 与新增承诺**；若新增承诺缺少依据，触发确认门禁。
+- **渠道适配模式**：仅当用户明确要求把定稿正文做**不发生内容策划变更**的渠道排版适配（调整顺序、分段、长度、标签，且不新增营销卖点/承诺）时启用；需要重新设计标题钩子、卖点表达、新 CTA 或营销打法的内容级渠道重构，应交给 `writing-marketing`。即便在排版模式，也必须冻结并列出共享事实与新增承诺；若新增承诺缺少依据，触发确认门禁。
 
 ## 工作步骤
 
@@ -26,12 +28,13 @@ disable-model-invocation: true
    - 涉及 `localStorage` 时用 `try/catch` 降级；
    - 若写入仓库正式文件，优先遵守项目既有规范。
 4. **安全输出**：默认聊天内交付；需要落盘时写入 `{output-root}/formatted/` 或用户指定新路径，**不静默覆盖原稿**（同名文件存在时先说明或按时间戳备份）。
-5. **运行确定性格式校验**：对落盘的 Markdown 或单文件 HTML 文件，执行自带零依赖脚本检查：
+5. **运行确定性格式校验（必过门禁）**：无论最终在聊天内交付还是落盘，Markdown 或单文件 HTML 输出都必须执行自带零依赖脚本检查；聊天内交付时先写入临时文件运行校验，通过后再输出（临时文件用完可删除）：
    ```bash
-   python3 scripts/check_format.py <目标文件路径>
+   python3 skills/writing-format/scripts/check_format.py --strict <目标文件路径>
    ```
-   （脚本位于本 Skill 目录的 `scripts/check_format.py`；若已安装到目标路径则使用对应路径。）核对标题跳级、未闭合代码块、空链接、HTML 外链依赖与响应式元标签，修复报告的问题后再交付。
-6. **附简短改动说明**：列出被拆分、表格化、移动或因渠道限制被压缩的部分；需要最终把关时建议交给 `writing-review`。
+   中文排版（盘古之白、标点、错词、数字单位）另用 `python3 skills/writing-format/scripts/lint_typography.py <目标文件路径>` 检查；确定项可 `--fix --diff` 预览后修复，项目专名用 `--keep` 跳过。规则见 [typography.md](../writing-core/references/typography.md)。
+   （脚本位于本 Skill 目录的 `scripts/check_format.py`；不在仓库根目录时使用技能目录下的实际路径。）`--strict` 会把警告也作为失败；脚本静态检查标题跳级、未闭合代码块、空链接与空引用定义、HTML viewport/外链与本地资源依赖（含内联 style 与 data-src 懒加载）、CSS 变量、`localStorage` 降级（try/catch/finally 体均视为合法保护区）、px 字号（含 font 简写与 pt/rem/em 启发式）等。**已知静态盲区须人工复核**：JS 运行时动态外链（fetch/import()/createElement('script')/Worker）、正则字面量内引号对掩码的干扰、Setext 标题（`===`/`---` 下划线式）跳级、`375 px` 实际渲染、对比度与屏幕阅读器表现；这些在交付中如实说明，不默认脚本已覆盖。脚本环境不可用时必须说明具体原因并人工核对全部硬基准，不得默认跳过。
+6. **附简短改动说明与复审**：列出被拆分、表格化、移动或因渠道限制被压缩的部分。纯格式模式不改变内容，可不做文案交付复审，但必须通过上面的 `check_format.py --strict` 校验；**渠道适配模式**改写了渠道文案，交付或过审前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。
 
 ## 反模式
 
@@ -44,4 +47,5 @@ disable-model-invocation: true
 - 已明确执行的是纯格式模式还是渠道适配模式；
 - 共享事实、核心判断、确定程度与机器可读内容全部保真；
 - 渠道适配模式下已显式列出共享事实、渠道特有处理、新增 CTA 与新增承诺；
-- 落盘产物已通过 `check_format.py` 校验（或说明跳过原因），且未经授权不覆盖原稿。
+- 落盘产物及聊天内交付的 Markdown/HTML 产物均已通过 `check_format.py --strict` 校验（脚本环境不可用时须说明原因并人工核对全部硬基准），且未经授权不覆盖原稿。
+- 渠道适配模式已通过 `writing-review` 交付复审（或记录用户显式豁免并标注未复审）；纯格式模式无需文案复审。

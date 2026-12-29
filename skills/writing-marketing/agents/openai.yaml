@@ -1,0 +1,4 @@
+interface:
+  display_name: "社交与营销写作"
+  short_description: "撰写社交传播与转化营销内容：小红书种草、转化型公众号传播稿、朋友圈、推广广告、落地页、活动页"
+  default_prompt: "使用 $writing-marketing 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"

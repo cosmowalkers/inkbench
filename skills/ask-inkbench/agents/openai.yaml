@@ -1,0 +1,4 @@
+interface:
+  display_name: "ask-inkbench"
+  short_description: "在用户不确定该用哪个 InkBench 写作 Skill、目标混杂或约束不清"
+  default_prompt: "使用 $ask-inkbench 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"

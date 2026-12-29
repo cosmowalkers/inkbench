@@ -1,5 +1,7 @@
 ---
 name: writing-editorial
+metadata:
+  package: inkbench
 description: "撰写非虚构长文、个人叙事与表达类内容：博客、阅读型公众号长文、科普、行业评论、经验分享、演讲稿与知识/叙事类短视频口播。"
 ---
 
@@ -7,23 +9,35 @@ description: "撰写非虚构长文、个人叙事与表达类内容：博客、
 
 真正的“活人感”来自**具体材料、清晰说话位置和克制判断**，而不是口头禅、反问排比或凭空升华。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**撰写非虚构长文、个人经历、行业解读或口播时，必须先读取 [narrative-materials.md](../writing-core/references/narrative-materials.md)**；按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[preferences.md](../writing-core/references/preferences.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**撰写非虚构长文、个人经历、行业解读或口播时，必须先读取 [narrative-materials.md](../writing-core/references/narrative-materials.md)**；按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[preferences.md](../writing-core/references/preferences.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+
+**创作与改稿分离**：动笔前以正向目标为主（具体材料、说话位置、段落增量），不预读详细改稿禁令；初稿完成后再按 [human-editing.md](../writing-core/references/human-editing.md) 与 `writing-review` 保真自然化规则复核去模板化，可用 `writing-review/scripts/check_prose.py` 辅助发现残留塑料味形状。
 
 ## 工作步骤
 
 1. **定作品类型与过材料门禁**：
    - 先分清现实写作、虚构写作还是混合写作；
-   - **现实长文硬门禁**：按 [narrative-materials.md](../writing-core/references/narrative-materials.md) 在动笔前核点至少 **5 件可追溯的具体材料**（动作、数字、时间地点、原话、失败、代价、选择、结果、反转证据）。不足 5 件时停下三选一（查公开事实 / 一次最多 3 个具体追问 / 缩小题目或缩短篇幅），严禁编例子凑篇幅。
+   - **现实长文硬门禁**：按 [narrative-materials.md](../writing-core/references/narrative-materials.md)（长篇阈值与体裁分组见该文件）在动笔前核点至少 **5 件可追溯的具体材料**（叙事/亲历类：动作、数字、时间地点、原话、失败、代价、选择、结果、反转证据；议论/科普类：数据、研究、案例、对比基线）。不足 5 件时停下三选一（查公开事实 / 一次最多 3 个具体追问 / 缩小题目或缩短篇幅），严禁编例子凑篇幅。轻交付时不打印材料核点清单；若因材料不足停下或缩题，必须明确说明材料缺口与三选一。
 2. **锚定说话位置**：先明确谁在说、凭什么知道、触发点是什么、核心判断与依据是什么，以及作者样本（若 `preferences.md` 提供了 `voice_notes` / `voice_samples`）。
 3. **以事情开场，按问题推进**：
    - 开头直接碰到具体场景、冲突或现象，不写“在这个信息爆炸的时代……”“本文将探讨……”；
    - 每个主要段落必须带来一项新增量（新事实、新动作、新反例、新区分或新后果），后一段接住前一段留下的问题。
 4. **按载体调节奏**：
    - **博客 / 阅读型公众号**：允许充分展开过程与反例，小标题承载观点转折；
-   - **科普解释**：每次只引入有限新概念，术语出现即解释，明确类比的失效边界；
+   - **科普解释**：维护一份「已落地概念」清单（grounding），每次只引入有限新概念，概念先落地再被后文依赖，术语出现即解释，明确类比的失效边界；不先用后解释；
    - **演讲 / 短视频口播**：按听感组织，单句一个意思，去掉长定语，标出自然转场；
    - **个人叙事**：保留真实的犹豫、失败和代价，事情讲完即收束。
-5. **交付与审校建议**：默认聊天内交付；多阶段落盘模式写入 `{output-root}/content/editorial.md`，长文交付前建议过 `writing-review` 核对事实与声音保真。
+5. **冲突与交付复审**：交付前核对用户材料是否存在时间、数字或状态冲突；若存在，按 `narrative-materials.md` 在文末用 1~2 句显式列出并请用户确认，不得自行圆场或补造日期。成稿后必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后方可交付或过审，并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。默认聊天内交付；多阶段落盘模式写入 `{output-root}/content/editorial.md` 与 `review.md`。
+
+## 可选轻交互共写（opt-in，不改变默认轻交付）
+
+默认快速模式仍一次性整篇成稿。仅当用户显式要求「共写 / 逐段写 / 陪我一段段写」或多阶段落盘模式时，启用拍级共写：
+
+- 先给 2~3 个候选开头（各暗示不同论题/切入），让用户选或组合，选定的开头约束全文走向；
+- 一次只写一拍（一个推进动作），写完即停，**不提前写后续**（never write ahead）；
+- 每次写前从磁盘重读产物，绝对保留用户回合间的手改；用户大幅改了前一拍，就让后续随之调整；
+- 给 2~3 个候选下一拍（各注明依赖哪些已落地概念、新落地什么），用户选后再写；
+- 「砍掉最后一拍 / 合并这两拍 / 换个方向」是一等指令；旅程完成即收束，不必用尽全部材料。
 
 ## 反模式
 
@@ -31,10 +45,14 @@ description: "撰写非虚构长文、个人叙事与表达类内容：博客、
 - **伪反转与鸡汤升华**：全文讲一次普通踩坑，结尾突然拔高成“这何尝不是人生的隐喻 / 时代的缩影”。
 - **把道理重复五遍凑字数**：缺具体动作和代价，只能换五种排比句式反复说同一个观点。
 - **擅自补经历**：用户只说“转行前纠结了半年”，成稿里擅自编出“深夜在出租屋看着天花板哭了”。
+- **擅自补感官/心理细节**：用户没提供“凌晨三点”“光标一跳一跳”“松了一口气”，却为了画面感写成确定事实。
+- **默默圆场**：材料里日期或数字互相打架，却自行改日期或回避冲突，不向用户提示。
 
 ## 完成门禁
 
-- 现实长文已通过五件具体材料门禁（或已明确缩小题目/缩短篇幅）；
+- 现实长文已通过五件具体材料门禁（或已明确缩小题目/缩短篇幅并在回复中说明缺口）；
+- 源材料存在时间/数字/状态冲突时已显式提示用户确认，未自行圆场或补造细节；
 - 说话位置与可复述的中心判断清晰；
 - 每个主要段落有真实材料增量，不靠同义重复拉长度；
 - 未编造任何作者经历、数字、原话或励志结论，作者真实立场与犹豫得以保留。
+- 已通过 `writing-review` 交付复审（或记录用户显式豁免并标注未复审）。

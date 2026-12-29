@@ -1,12 +1,14 @@
 ---
 name: writing-visual-brief
-description: "仅在用户显式要求整理配图、封面、信息图、流程图、漫画或视频画面交接需求时执行，只出视觉 brief，不生成或修改图片。"
+metadata:
+  package: inkbench
+description: "仅在用户显式调用或明确要求整理配图、封面、信息图、流程图、漫画或视频画面交接需求时执行，只出视觉 brief，不生成或修改图片。"
 disable-model-invocation: true
 ---
 
 # 视觉 brief
 
-把正文里的关系、流程、状态、对比和重点转成可直接交接给绘图 Skill（如 `text2png`、`baoyu-article-illustrator`、`image-generator`）或设计师的规格单。**本 Skill 不生成图片，也不修改已有图片。**
+把正文里的关系、流程、状态、对比和重点转成可直接交接给绘图 Skill（如 `text2png`、`baoyu-article-illustrator`、`mify-image-gen` 等，以目标环境实际已安装的 Skill 名称为准）或设计师的规格单。**本 Skill 不生成图片，也不修改已有图片。**
 
 先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[content-contract.md](../writing-core/references/content-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
@@ -19,7 +21,7 @@ disable-model-invocation: true
 ## 工作步骤
 
 1. **定位置与核心问题**：读取正文或结构稿，定位读者最容易卡住的段落；**每张图只回答一个主要问题**。
-2. **选类型与抽象层级**：确定画面类型（场景图 / 封面 / 信息图 / 流程图 / 时序图 / 架构图 / 对比图 / 时间线 / 漫画分镜 / 视频画面）；拓扑与关系图主节点控制在 **≤ 12 个**，超限时主动拆分为「全景 → 模块 → 局部」。
+2. **选类型与抽象层级（Type × Style × Palette 三维）**：先定 Type（信息结构：信息图 / 场景 / 流程 / 对比 / 框架 / 时间线 / 时序 / 架构 / 漫画分镜 / 视频画面），再定 Style（渲染方向：极简扁平 / 手绘 / 编辑风 / 场景 / 海报等）与 Palette（配色，可选，跟随宿主风格）；拓扑与关系图主节点控制在 **≤ 12 个**，超限时主动拆分为「全景 → 模块 → 局部」。隐喻要画底层概念，不画字面意象（如「知识诅咒」画读者认知落差，不画一个诅咒场景）。
 3. **锁定画面信息与禁区**：明确列出画面中必须出现的真实数据/标签、允许留白项、以及禁止出现的内容（绝不把 `待核实` 数据、虚构案例或未确认的品牌标识写进画面）。
 4. **写清视觉与无障碍规格**：补齐目标渠道比例（如 16:9 / 3:4 / 9:16）、主轴流向、图面文字上限、风格方向，以及**能直接读懂核心结论的无障碍替代文本（alt text）**。
 5. **输出交接单**：默认聊天内交付；多阶段落盘模式写入 `{output-root}/visual-brief.md`。
@@ -59,3 +61,4 @@ disable-model-invocation: true
 - 图面所有文字与数据均来自已验证材料，未夹带 `待核实` 或虚构信息；
 - 包含比例、文字限制与有信息量的无障碍替代文本；
 - 未越权生成或修改图片。
+- 本 Skill 输出的是视觉交接 brief，不生成对外文案，不强制走 `writing-review` 交付复审；若 alt 文本会直接作为对外发布内容，交付前交给对应内容 Skill 走交付复审。

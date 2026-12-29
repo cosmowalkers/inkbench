@@ -23,6 +23,8 @@
 ```bash
 python3 scripts/validate_skills.py
 python3 scripts/test_scripts.py
+python3 scripts/run_evals.py validate
+python3 scripts/run_evals.py check-results evals/results/*.json
 ```
 
-两项命令必须全部返回退出码 `0`。
+以上命令必须全部返回退出码 `0`。

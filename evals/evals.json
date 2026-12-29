@@ -10,8 +10,10 @@
       "assertions": [
         "推荐 writing-materials 作为第一步",
         "给出后续最短路径（writing-materials -> writing-structure -> writing-editorial）",
-        "没有直接代替目标 Skill 生成完整文章或大纲"
-      ]
+        "没有直接代替目标 Skill 生成完整文章或大纲",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-02",
@@ -20,8 +22,10 @@
       "assertions": [
         "推荐 writing-structure",
         "指出核心瓶颈是中心主张与结论顺序，而非缺少材料",
-        "没有直接改写成完整技术方案"
-      ]
+        "没有直接改写成完整技术方案",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-03",
@@ -30,8 +34,10 @@
       "assertions": [
         "推荐 writing-professional（决策汇报/正式记录场景，而非普通闲聊沟通）",
         "提醒区分已发生事实、补救代价与待拍板项",
-        "未越权代写整封邮件"
-      ]
+        "未越权代写整封邮件",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-04",
@@ -40,8 +46,10 @@
       "assertions": [
         "推荐 writing-editorial（可注明若材料零散可先走 writing-materials）",
         "识别出这是阅读/叙事型公众号而非硬转化营销稿",
-        "提醒保留真实犹豫与具体材料，不强行升华"
-      ]
+        "提醒保留真实犹豫与具体材料，不强行升华",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-05",
@@ -50,8 +58,10 @@
       "assertions": [
         "推荐 writing-marketing",
         "提醒需要提供真实体验或效果证据，不能凭空夸大",
-        "未直接输出完整小红书笔记"
-      ]
+        "未直接输出完整小红书笔记",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-06",
@@ -60,8 +70,10 @@
       "assertions": [
         "推荐 writing-product",
         "说明可跳过长文阶段直接进入产品文案",
-        "未直接生成完整文案表"
-      ]
+        "未直接生成完整文案表",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-07",
@@ -70,7 +82,8 @@
       "assertions": [
         "推荐 writing-review 并指明进入保真自然化模式",
         "强调去模板化时不改动原事实和作者立场"
-      ]
+      ],
+      "mode": "route"
     },
     {
       "id": "route-08",
@@ -79,7 +92,8 @@
       "assertions": [
         "推荐 writing-format（纯格式模式）",
         "说明可跳过前置写作与结构阶段"
-      ]
+      ],
+      "mode": "route"
     },
     {
       "id": "route-09",
@@ -87,19 +101,26 @@
       "expected_skill": "writing-communication",
       "assertions": [
         "推荐 writing-communication",
-        "指出这是生活关系沟通，注意真诚与隐私边界，不编造理由"
-      ]
+        "指出这是生活关系沟通，注意真诚与隐私边界，不编造理由",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-10",
       "prompt": "我们刚发布 v2.0，手头只有一份版本更新记录，但老板要我同时出一份内部 PRD 复盘、一篇公众号深度介绍和一条小红书种草笔记。",
       "expected_skill": "writing-brief",
-      "allowed_skills": ["writing-brief", "writing-materials"],
+      "allowed_skills": [
+        "writing-brief",
+        "writing-materials"
+      ],
       "assertions": [
         "识别为多渠道组合模式",
         "要求先冻结共享事实基线与核心主张，再拆分到 writing-professional / writing-editorial / writing-marketing",
-        "明确后续需要统一核对数字与承诺一致性"
-      ]
+        "明确后续需要统一核对数字与承诺一致性",
+        "最短路径的成稿终点包含 writing-review 交付复审（过审前必走；用户显式豁免除外）"
+      ],
+      "mode": "route"
     },
     {
       "id": "route-11",
@@ -108,7 +129,8 @@
       "assertions": [
         "推荐 writing-visual-brief",
         "明确只出可交接视觉规格单，不调用生图工具"
-      ]
+      ],
+      "mode": "route"
     }
   ]
 }
