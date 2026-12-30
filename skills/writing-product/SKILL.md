@@ -20,7 +20,9 @@ description: "撰写产品与界面微文案（UX Writing）：按钮、表单�
    - **错误提示**：写清「发生了什么 + 影响什么 + 怎么恢复」（用户无法自行恢复时说明当前状态、下一步或联系渠道）；
    - **高风险确认弹窗**：在确认前直接呈现对象、后果（费用/权限/数据丢失）和是否可撤销，次要取消动作清晰可见。
 4. **全局术语一致性自检**：同一产品内同一动作、同一对象、变量占位符、快捷键、字段名和错误码保持完全一致；不依赖 hover 暴露关键限制。
-5. **输出与复审**：默认聊天内用结构化表格交付（或遵循项目既有 i18n/文案格式）；交付前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后方可交付或过审，并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。落盘模式写入 `{output-root}/content/product.md` 与 `review.md`。
+5. **输出与复审**：
+   - 交付前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后方可交付或过审，并在成品正文外保留一行 `交付复审：通过（writing-review）` 或 `交付复审：修改后通过（已复检）`；仅用户显式豁免时标注 `未复审（用户显式豁免）`。
+   - 默认聊天内用结构化表格交付，或遵循项目既有 i18n/文案格式（多阶段落盘模式写入 `{output-root}/content/product.md` 与 `review.md`）。
 
 ## 正反例对照
 

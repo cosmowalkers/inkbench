@@ -9,7 +9,7 @@ description: "在用户不确定该用哪个 InkBench 写作 Skill、目标混�
 
 InkBench（墨台）的轻量总路由索引。只识别任务与阶段并给出**最短可行路径**和下一步指令，不代写正文；目标明确的常规起草、审校或沟通应直接进入对应内容 Skill。
 
-> 调用与子包说明：表一为 `model-invoked`，表二为 `user-invoked`（路由到表二时只给出用户可直接执行的指令，不假装代执行）。若客户端只安装了 `inkbench-core`（9 个），忽略未安装的 `writing-brief`/`writing-marketing`/`writing-communication`/`writing-format`/`writing-visual-brief` 分支，改用已装 Skill 或提示补装全量包。
+> 调用与子包说明：表一会自动触发（`model-invoked`），表二仅在用户点名调用时执行（`user-invoked`，路由到表二时只给用户可直接执行的指令，不假装代执行）。若客户端只安装了 `inkbench-core`（9 个），忽略未安装的 `writing-brief`/`writing-marketing`/`writing-communication`/`writing-format`/`writing-visual-brief` 分支，改用已装 Skill 或提示补装全量包。
 
 共享词汇与产物规范见 `writing-core`（[SKILL.md](../writing-core/SKILL.md)），工作流模式见 [workflow-contract.md](../writing-core/references/workflow-contract.md)；首次配置偏好调用 `setup-inkbench`。
 
@@ -21,7 +21,7 @@ InkBench（墨台）的轻量总路由索引。只识别任务与阶段并给出
 
 ### 一、直达写作与审校（Model-Invoked，常规任务直接进入）
 
-> **交付复审强制约束**：任何内容生成/改写任务（专业、编辑、营销、产品、沟通，及 `writing-format` 渠道适配模式）终点都必须过 `writing-review` 交付复审，不得写“必要时再 review”或建议跳过。纯格式转换、材料/结构/视觉 brief 不强制复审（视觉 brief 中 alt 文本若单独对外发布须走交付复审）。仅用户显式豁免时标注 `未复审（用户显式豁免）`。
+> **交付复审强制约束**：任何内容生成/改写任务（专业、编辑、营销、产品、沟通，及 `writing-format` 渠道适配模式）终点都必须过 `writing-review` 交付复审，不得写“必要时再 review”或建议跳过。纯格式转换、材料/结构/视觉 brief 不强制复审（其中 alt 文本若单独对外发布仍须复审）；仅用户显式豁免时标注 `未复审（用户显式豁免）`。
 
 | 用户任务或状态 | 推荐 Skill | 核心边界 |
 | --- | --- | --- |

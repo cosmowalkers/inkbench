@@ -21,7 +21,9 @@ description: "撰写生活与工作日常非正式沟通消息：私信、请假
 4. **敏感场景走“四步结构”**（道歉、拒绝、延期、催办、冲突缓和）：
    - `事实/现状` → `明确影响` → `自身承担或边界` → `具体下一步`。
 5. **给一个首选推荐版**：仅当语气强弱会实质改变关系或结果时，附 1~2 个差异明确的备选（如“更直接版 / 更温和版”），并说明各自适用前提。
-6. **交付与复审**：所有生成/改写的消息在交付前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成轻量过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后再直接交付可复制正文，不附带大段写作说明，并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。多阶段落盘模式写入 `{output-root}/content/communication.md` 与 `review.md`。
+6. **交付与复审**：
+   - 交付前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成轻量过审门禁（口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），通过后再给可复制正文，不附大段写作说明，并在成品正文外保留一行 `交付复审：通过（writing-review）` 或 `交付复审：修改后通过（已复检）`；仅用户显式豁免时标注 `未复审（用户显式豁免）`。
+   - 默认聊天内直接交付（多阶段落盘模式写入 `{output-root}/content/communication.md` 与 `review.md`）。
 
 ## 正反例对照
 
