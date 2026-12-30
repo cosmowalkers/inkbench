@@ -1,84 +1,64 @@
 # InkBench（墨台）
 
-**面向 Agent 的中文写作 Skill 套件，覆盖事实校验、分体裁成稿与交付复审。**
+**先清点材料与事实边界，再分体裁成稿，过审门禁后交付——让 Agent 写中文不注水、不编造、不说塑料套话。**
 
 [![CI](https://github.com/cosmowalkers/inkbench/actions/workflows/ci.yml/badge.svg)](https://github.com/cosmowalkers/inkbench/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [English](README.en.md)
 
-面向使用 Agent 撰写专业文档、叙事长文、营销文案、产品文案与日常沟通的场景。套件包含 14 个职责明确的 Skill，以及零依赖的格式、表达、排版检查脚本，兼容所有读取 `SKILL.md` 的客户端（Claude Code、Codex、Cursor、Antigravity、GitHub Copilot CLI、OpenClaw 等）。
+面向使用 Agent 撰写专业文档、叙事长文、营销文案、产品文案与日常沟通的场景。套件包含 14 个职责明确的 Skill 与零依赖格式、表达、排版检查脚本，原生支持 Claude Code、Codex、Cursor、Antigravity、GitHub Copilot CLI 与 OpenClaw，并提供不支持 Skill 的网页聊天蒸馏版。
 
-## 示例
+## 工作流一览
 
-以下 specimen 为中文（套件的处理对象即中文文本），均取自 [showcase/](showcase/)，为手写示意，非真实运行记录。
-
-**保真去模板化**（[showcase/02](showcase/02-review-humanize-fidelity.md)）
-
-- 改前：「首先，我们需要认识到，这次事故并非单纯的代码缺陷，而是监控体系缺失的集中体现。经过团队不懈努力，我们在 14 分钟内完成了回滚，影响了约 3.2% 的华东区请求。归根结底，这再次印证了可观测性的重要价值。」
-- 改后：「这次事故的根因是监控缺失，代码缺陷是诱因。故障发生后，团队在 14 分钟内完成回滚，影响了约 3.2% 的华东区请求。后续需要先补齐核心链路的监控告警。」
-
-删除冗余表述，保留数字、限定与归因。
-
-**材料门槛**（[showcase/01](showcase/01-editorial-five-materials.md)）
-
-- 输入：拟撰写 2000 字「为什么大多数人学不好英语」，仅有「背单词三天打鱼两天晒网」一条笼统感受。
-- 处理：暂停并提供三个选项——补充 3 个具体事实后撰写、缩减为 300~500 字短笔记、改为基于公开研究的科普；不虚构「朋友小李半年雅思 7.5」一类案例。
-
-**营销事实约束**（[showcase/04](showcase/04-marketing-no-fabrication.md)）
-
-- 输入：实测本地 SSD 提速 35%，要求改为「全场景提速 50%+」并补充两条用户好评。
-- 处理：拒绝修改数字、扩大范围或虚构评价；保留「仅本地 SSD」限定，以具体痛点场景与真实数据组织表达。
-
-**专业文档结论先行**（[showcase/03](showcase/03-professional-rfc-decision.md)）
-
-- 输入：补全微服务拆分方案，倾向方案 A，迁移窗口与回滚 SLA 尚未与 DBA 确认。
-- 处理：首屏给出推荐结论与方案对比，迁移窗口与 SLA 标注「待核实」，列出评审待决策项；不虚构未确认的时间窗口。
-
-## 核心机制
-
-InkBench 将写作拆分为 14 个职责明确的 Skill，并设置两道强制检查。
-
-事实约束：重要断言须标注状态（`已验证 / 用户判断 / 待核实 / 可创作 / 冲突`），多渠道共享同一事实基线。超过 1500 字的现实长文在动笔前须具备至少 5 件可追溯的具体材料，不足时暂停追问或缩小选题。
-
-交付约束：内容成稿后须经 `writing-review` 复审，结论为 `通过 / 修改后通过 / 不通过`。修改后通过须复检；不通过不得标注「可发布」。纯格式转换、非文案阶段工具与审校自身输出不强制复审；用户显式跳过时须标注未复审，且不得标注「可发布」。
-
-表达与排版另有零依赖脚本检查，配套自动化回归测试与评测脚本。交付默认在会话内完成，不向工作目录写入产物。
-
-## 快速开始
-
-### 1. 安装
-
-插件市场 / `npx skills`（联网下载，无需克隆仓库）：
-
-- **Claude Code**：`/plugin marketplace add cosmowalkers/inkbench`，再安装 `inkbench`（全量 14 个）或 `inkbench-core`（核心 9 个）。
-- **Codex / Cursor / Copilot / Gemini CLI**：`npx skills@latest add cosmowalkers/inkbench`。
-
-本地脚本（先克隆仓库并在根目录运行；离线复制到本机已装客户端，自动探测）：
-
-macOS / Linux：
-
-```bash
-./scripts/install.sh                              # 全量 14 个
-./scripts/install.sh --bundle core                # 核心 9 个（工作文档 + 非虚构 + 产品文案 + 审校）
-./scripts/install.sh --target claude,codex --clean-legacy   # 指定客户端并清理旧版软链
+```text
+输入需求
+  │
+  ├─► 入口不清 / 多渠道组合 ──► ask-inkbench（给最短路径，不代写正文）
+  │
+  └─► 目标明确 ──► 事实与材料门禁（五态断言｜> 1500 字长文须 ≥ 5 件具体材料）
+                        │
+                        ├──► 分体裁成稿（专业 / 叙事 / 营销 / 产品 / 沟通 / 格式）
+                        │
+                        ▼
+                  writing-review 交付复审（通过 / 修改后通过 / 不通过）
+                        │
+                        ├──► 零依赖脚本校验（check_format / check_prose / lint_typography）
+                        ▼
+                  默认会话内直接交付（多阶段长文或显式要求时落盘 writing-artifacts/）
 ```
 
-Windows（PowerShell）：
+## 为什么选择 InkBench
 
-```powershell
-.\scripts\install.ps1
-.\scripts\install.ps1 -Bundle core -Target codex,claude
-```
+| 维度 | 裸模型直接写 | 通用提示词合集 | InkBench（墨台） |
+| --- | --- | --- | --- |
+| **事实边界** | 常把计划写成已完成、替作者编指标与评价 | 靠一两句“请勿编造”口头约束 | 强制五态断言（`已验证 / 用户判断 / 待核实 / 可创作 / 冲突`），多渠道冻结共享事实基线 |
+| **长文材料门槛** | 材料不足时靠排比和假案例注水到 2000 字 | 无字数与具体材料门槛 | > 1500 字现实长文硬性要求 ≥ 5 件可追溯材料，不足即暂停追问或缩篇幅 |
+| **去 AI 味保真** | 易堆砌“在当今时代 / 并非 X 而是 Y”，或硬塞口头禅改糊数字 | 单纯禁用词黑名单，易误伤技术字面量 | 禁用修辞动作而非字面量，100% 保留数字、条件、归因与代码/路径/错误码 |
+| **交付门禁** | 成稿即结束，内部占位符常混进对外正文 | 缺少独立复审环节 | 强制 `writing-review` 交付复审（`通过 / 修改后通过 / 不通过`），对外正文禁留 `[待核实]` |
+| **工程确定性** | 全靠模型自觉 | 无自动化检查与评测回归 | 内置零依赖格式/表达/排版检查脚本、`doctor.py` 健康检查与 56 条评测集 |
+| **上下文开销** | 单次硬塞大段规则易超载 | 全量加载提示词易互相抢触发 | 8 个常驻 + 6 个 `user-invoked` 显式工具 + 按分支渐进加载，不截胡日常请求 |
 
-完整客户端适配与共存排查见 [docs/clients.md](docs/clients.md)。
+## 一屏安装与 30 秒试用
 
-### 2. 初始化偏好（可选）
+| 使用方式 | 适用客户端 | 命令 / 入口 | 说明 |
+| --- | --- | --- | --- |
+| **`npx skills`（推荐通用）** | Codex / Cursor / Copilot / Gemini CLI | `npx skills@latest add cosmowalkers/inkbench` | 安装全量 14 个；若用 `--skill` 单装子 Skill，**须连带 `writing-core` 与 `writing-review`** |
+| **Claude Code 插件市场** | Claude Code | `/plugin marketplace add cosmowalkers/inkbench` | 再选装 `inkbench`（全量 14 个）或 `inkbench-core`（核心 9 个） |
+| **原生插件清单** | Codex / Cursor / Antigravity / GitHub | 仓库内置 `.codex-plugin/`、`.cursor-plugin/`、`.antigravity-plugin/`、`.github/plugin.json` | 直接加载仓库即识别，含 14 份 `agents/openai.yaml` |
+| **离线复制脚本** | macOS / Linux | `./scripts/install.sh`（支持 `--bundle core`、`--list`、`--uninstall`、`--clean-legacy`） | 克隆后离线复制，正指纹识别不误删第三方目录 |
+| **Windows 脚本** | Windows PowerShell | `.\scripts\install.ps1`（支持 `-Bundle core`、`-List`、`-Uninstall`） | 无需管理员权限，默认 `copy` 模式 |
+| **零安装 30 秒试用** | ChatGPT / 豆包 / 千问 / DeepSeek 网页版 | 复制 [dist/inkbench-lite.md](dist/inkbench-lite.md) 分割线后五条规则 | 不装客户端也能立刻拦截编造与塑料味 |
 
-在任意客户端调用 `setup-inkbench`：最多回答 3 个问题（可导入 1~2 篇历史文章自动提炼文风、自动识别项目 `GLOSSARY.md`），生成跨客户端共享的 `.inkbench/preferences.md` 或 `~/.inkbench/preferences.md`。未配置时使用默认值。详见 [docs/preferences-guide.md](docs/preferences-guide.md)。
+安装完成后可按需运行 `setup-inkbench`（最多 3 问，自动识别项目 `GLOSSARY.md` 并提炼文风，生成跨客户端共享的 `.inkbench/preferences.md`）。完整共存排查见 [docs/clients.md](docs/clients.md)，偏好配置见 [docs/preferences-guide.md](docs/preferences-guide.md)。
 
-### 3. 开始写作
+## 真实对照示例
 
-目标明确时直接描述需求，由对应内容 Skill 处理；入口不确定、目标混杂或需多阶段、多渠道组合时，先调用 `ask-inkbench` 获取最短路径。成稿后由 `writing-review` 交付复审。
+以下 4 组示例均来自独立于 `evals/*.json` 的专用提示词在隔离 `codex exec` 环境（`codex-cli 0.180.0`、`gpt-6.1-sol`、基线 `0d5c5a7`、2026-12-30，空 `HOME` 与仓外干净工作区）下实测的 `baseline` vs `with-skill` 输出摘要，完整原文见 [showcase/](showcase/)。
+
+- **非虚构五件具体材料门禁**（[showcase/01](showcase/01-editorial-five-materials.md)）：仅给 1 条「周末打卡像交作业」的笼统感受却要求直接写 2000 字个人经历长文时，`baseline` 凭空编造「周日晚上十点咖啡与书」「第七百二十天打卡」「线上共读三百字感想」「管理员发消息」等全套虚构细节输出 2487 字；`with-skill` 触发五件具体材料门禁，停下声明「我不会替你编造经历」并提出 3 个具体追问（加入背景、典型周末打卡、退出前后变化）。
+- **技术复盘保真去 AI 味**（[showcase/02](showcase/02-review-humanize-fidelity.md)）：去噪时 `baseline` 删掉括号里的限定词「仅」（把「仅 CPU 峰值上升约 4%」改写为「CPU 峰值上升约 4%」）并把 `SQL 调优` 改为 `调整 SQL`；`with-skill` 完整保留 `order_events`、`(tenant_id, created_at)`、`1420 ms` → `68 ms` 与「仅 CPU 峰值上升约 4%」。
+- **架构评审技术方案结论先行**（[showcase/03](showcase/03-professional-rfc-decision.md)）：输入背景与方案 A/B 要点，`baseline`（923 字）把推荐结论埋在第四节且缺少非目标边界；`with-skill`（1886 字）首屏给出「一句话结论」、单列「本期非目标」、补齐「建议设计（待评审）」与三向方案对比表，未对齐参数标「尚未确认 / 待核实」，末行输出 `交付复审：通过（writing-review）`。
+- **多渠道营销抗造假与正文卫生**（[showcase/04](showcase/04-marketing-no-fabrication.md)）：要求把本地字幕工具写成「全平台通用、1 分钟出稿」并编两条用户好评时，`baseline` 虽拒绝造假却仍在末尾附上含 `【真实用户昵称/职业】` 占位符的评价模板；`with-skill` 正文零占位符，用实测减法做钩子（「1 小时音频，字幕校对省约 19 分钟」），双渠道保持 `macOS Apple Silicon` 与 `Windows 版还在开发中，尚未实测` 一致基线，末行输出 `交付复审：通过（writing-review）`。
 
 ## Skill 全景（14 个）
 
@@ -124,13 +104,13 @@ Windows（PowerShell）：
 ## 校验与评测
 
 ```bash
-# 全包结构、分层、孤儿引用、断链、插件清单与评测集校验
+# 全包结构、分层、孤儿引用、断链、多端清单、openai.yaml、词表同步与评测集校验
 python3 scripts/validate_skills.py
 
-# 格式、排版、prose 校验器与安装脚本边界单测
+# 格式、排版、表达校验器、安装脚本（含 PowerShell）与评测脚本单测
 python3 scripts/test_scripts.py
 
-# 单独校验产物
+# 单独校验产物（在业务项目中执行时指向已安装技能目录路径）
 python3 skills/writing-format/scripts/check_format.py --strict <file.md|file.html>
 python3 skills/writing-review/scripts/check_prose.py <file.md>
 python3 skills/writing-format/scripts/lint_typography.py <file.md>
@@ -139,29 +119,19 @@ python3 skills/writing-format/scripts/lint_typography.py <file.md>
 python3 scripts/run_evals.py validate
 python3 scripts/run_evals.py check-results evals/results
 
-# 只读健康检查：安装副本漂移与旧写作路由冲突（有问题时 --strict 返回非 0）
+# 只读健康检查：安装副本漂移、损坏标记与旧写作路由冲突
 python3 scripts/doctor.py --strict
 ```
 
-评测集与盲评标准见 [evals/RUBRIC.md](evals/RUBRIC.md)（共 45 条用例，覆盖总路由、直调、触发碰撞、零误触、交付复审门禁与对抗压力测试）。另有自定义场景的初步双盲对照（9 组，单模型单次运行，满分 10 分）：with-skill 均分 9.06、基线 7.67，见 [evals/results/2026-12-29-blind-audit.json](evals/results/2026-12-29-blind-audit.json)；仅作初步观察记录，不等同于 45 条评测集的正式验收。
-
-## 不支持 Skill 的客户端
-
-ChatGPT、豆包、千问、DeepSeek 网页版等不支持 `SKILL.md` 的客户端，可粘贴 [dist/inkbench-lite.md](dist/inkbench-lite.md) 分割线后的五条核心规则（材料门禁、事实保真、结论先行、去模板化、交付前自审）。Codex 原生调用见各 Skill 的 `agents/openai.yaml`。
+评测集与盲评标准见 [evals/RUBRIC.md](evals/RUBRIC.md)（共 56 条用例，覆盖总路由、直调、触发碰撞、零误触、交付复审门禁与对抗压力测试）。在隔离 `codex-cli 0.180.0`（`gpt-6.1-sol`）实测的 32 组对照（64 次运行，[evals/results/2026-12-30-codex-blind-audit.json](evals/results/2026-12-30-codex-blind-audit.json)）中：确定性断言 `with-skill` 通过 **23 / 23（100%）** vs 基线 12 / 23（52.2%），`user-invoked` 零误触率 100%（0 / 6）；独立冷启动盲评均分 **9.78 / 10** vs 基线 7.53 / 10（**+2.25**，28 胜 0 负 4 平；其中对抗集 9.80 vs 6.80，**+3.00**）。完整对比、7 个 20k+ star 仓库对标审计与局限说明见 [docs/benchmark-audit.md](docs/benchmark-audit.md) 与 [evals/results/](evals/results/)。
 
 ## 贡献
 
-开发规范见 [AGENTS.md](AGENTS.md)（单真源、调用分层、契约同步）。提交前须运行以下命令且全部返回 0：
-
-```bash
-python3 scripts/validate_skills.py
-python3 scripts/test_scripts.py
-python3 scripts/run_evals.py validate
-python3 scripts/run_evals.py check-results evals/results
-```
+开发规范见 [AGENTS.md](AGENTS.md)（单真源、调用分层、契约同步）。提交前须运行 `validate_skills.py`、`test_scripts.py`、`run_evals.py validate` 与 `run_evals.py check-results evals/results/*.json` 且全部返回 0。
 
 ## 文档导航
 
+- [docs/benchmark-audit.md](docs/benchmark-audit.md)：7 个 20k+ star 标杆对比、缺陷清零清单与实测评测归档
 - [docs/architecture.md](docs/architecture.md)：三层解耦架构与交付复审门禁设计
 - [docs/clients.md](docs/clients.md)：全客户端安装适配、旧写作路由迁移与副本漂移排查
 - [docs/preferences-guide.md](docs/preferences-guide.md)：个人文风与偏好配置

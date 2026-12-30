@@ -1,6 +1,6 @@
 # 个人文风与偏好配置指南
 
-InkBench 支持通过一份纯文本 Markdown 配置文件记住你的写作口吻、项目术语表、禁用表达和交付习惯；**不配置也能零摩擦开箱即用**。
+InkBench 支持通过一份纯文本 Markdown 配置文件记住你的写作口吻、项目术语表、禁用表达和交付习惯；**不配置也能零摩擦开箱即用**，且同一份配置可在 Claude Code、Codex、Cursor、Antigravity、GitHub Copilot CLI 与 OpenClaw 之间共享生效。
 
 ## 推荐方式：直接运行 `setup-inkbench`
 

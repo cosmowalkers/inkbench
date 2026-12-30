@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0
+
+**多客户端原生清单与 `agents/openai.yaml` 全量重构**
+- 新增 `.codex-plugin/plugin.json`、`.cursor-plugin/plugin.json` 与 `.antigravity-plugin/plugin.json`，与 `.claude-plugin/marketplace.json`、`.github/plugin.json` 统一版本号为 `1.2.0` 并纳入 `validate_skills.py` 校验。
+- 重写全部 14 份 `skills/*/agents/openai.yaml`：消除 `short_description` 截断与未闭合括号，按 Skill 真实职责匹配 `default_prompt`（非成稿/阶段/审校/路由 Skill 不再套用成稿提示词），保留 6 个 `user-invoked` Skill 的 `policy.allow_implicit_invocation: false`。
+
+**Skill 上下文瘦身与单真源同步**
+- `skills/writing-review/SKILL.md` 瘦身至 79 行，将只读五维审校展开规则与长报告模板下沉至 `skills/writing-review/references/audit-report-guide.md`，默认交付复审模式按需加载。
+- `writing-professional`、`writing-editorial`、`writing-brief` 区分必读与按需参考文档；`writing-visual-brief` 泛化绘图工具示例；`writing-format` 与 `writing-review` 明确外部业务项目运行内置脚本时的已安装技能目录路径。
+- `writing-core/references/claim-status.md` 统一明确全渠道对外发布正文卫生规则（严禁保留 `[待核实]`、`[待补]` 与占位符），同步蒸馏版 `dist/inkbench-lite.md`。
+- `check_prose.py` `CONTEXT_WORDS` 补齐 `核心变量` 与 `human-editing.md` 对齐（`validate_skills.py` 自动检查两档词表同步）；`lint_typography.py` 新增数字范围 `～` → `~` 自动修复与 `jwt` → `JWT` 提醒。
+
+**安装器、健康检查与评测工程**
+- `scripts/install.sh` 与 `scripts/install.ps1` 新增 `--list` / `-List` 与正指纹安全卸载 `--uninstall` / `-Uninstall`（保留第三方同名目录，支持 `--dry-run` / `-DryRun`）。
+- `scripts/doctor.py` 新增损坏 `.inkbench-install.json` 与安装方式（`copy` / `symlink`）漂移告警。
+- `scripts/run_evals.py` 新增单用例独立临时工作区隔离与 `compare` 对照子命令（支持 `--blind-out` 导出匿名配对）；`scripts/test_scripts.py` 补全脚本边界与 PowerShell 安装测试并在 CI 中运行。
+
+**真实 Showcase、对标审计与双语 README 重构**
+- 新增 [docs/benchmark-audit.md](docs/benchmark-audit.md)，完成与 7 个 20k+ star 同类标杆仓库的结构化对比与全仓缺陷清零记录。
+- `showcase/01`~`04` 全部替换为独立提示词在隔离 `codex exec` 环境下的真实 baseline vs with-skill 运行输出（提示词与 `evals/*.json` 完全不重合）。
+- 重构 `README.md` 与 `README.en.md`：首屏增加 10 秒定位钩子、ASCII 工作流图、「为什么选 InkBench」同行对比表、一屏多端安装矩阵（含 `npx skills add --skill` 依赖提示）与 `dist/inkbench-lite.md` 快速试用入口，并在 `README.en.md` 说明中文编写原因。
+- 评测集由 45 条扩充至共 56 条用例（`trigger-and-adversarial-evals` 7 → 10、`direct-skill-evals` 15 → 21、`review-gate-evals` 6 → 8），完成 32 组隔离 `codex-cli 0.180.0`（`gpt-6.1-sol`）`runner-run` 对照（64 次运行，确定性断言 23 / 23 vs 基线 12 / 23，0/6 误触）与独立冷启动盲评（`9.78 / 10` vs `7.53 / 10`，增量 `+2.25`，28 胜 0 负 4 平；对抗集 `+3.00`）；同步订正 `2026-12-29-blind-audit.json` 的 `P4` 胜负方向（0 警告）。
+
 ## 1.1.0
 
 **安装与文档（1.1.0 后续）**
@@ -37,7 +60,7 @@
 ## 1.0.1
 
 - 路由分层调整：`ask-inkbench` 升级为 `model-invoked` 轻量总路由（8 个 model-invoked + 6 个 user-invoked），其余阶段工具保持显式调用并收紧 description，移除可被模型自行判定的触发条件；
-- 新增可执行评测 harness `scripts/run_evals.py`、负向触发评测集、统一结果归档目录 `evals/results/` 与首个盲评对照记录；评测集新增核心契约用例、去重后的 held-out Prompt 与交付复审门禁用例，共 45 条用例；
+- 新增可执行评测 harness `scripts/run_evals.py`、负向触发评测集、统一结果归档目录 `evals/results/` 与首个盲评对照记录；评测集新增核心契约用例、去重后的 held-out Prompt 与交付复审门禁用例，累计达 45 条用例；
 - `showcase/` 明确标注为手写示意样例，不再宣称真实对比；`evals/RUBRIC.md` 补齐盲评执行协议、采样聚合与评测集口径；
 - 营销规则补充：对外成品正文禁止占位符/内部核对表/待核实标记、禁止第一人称冒充真实用户、渠道化重构与合规传播力替代方案、标题保留测试限定；
 - 专业文档规则补充：范围边界统一采用「目标与范围边界（含非目标 / Out of Scope）」，并明确事实缺口与标注 `建议（待评审）` 的设计建议分层，禁止核心设计整节留白；

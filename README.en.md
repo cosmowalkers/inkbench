@@ -1,84 +1,68 @@
 # InkBench
 
-**A Chinese writing skill suite for AI agents, covering fact verification, genre-specific drafting, and delivery review.**
+**Verify materials and fact boundaries first, draft by genre, and pass a delivery review gate — an anti-slop Chinese writing skill suite for AI agents.**
 
 [![CI](https://github.com/cosmowalkers/inkbench/actions/workflows/ci.yml/badge.svg)](https://github.com/cosmowalkers/inkbench/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[中文文档](README.md)
+[Chinese](README.md)
 
-For writing professional documents, narrative long-form, marketing copy, product copy, and everyday communication with AI agents. The suite comprises 14 specialized skills and zero-dependency format, expression, and typography check scripts, compatible with any client that reads `SKILL.md` (Claude Code, Codex, Cursor, Antigravity, GitHub Copilot CLI, OpenClaw, etc.).
+For writing Chinese professional documents, narrative long-form, marketing copy, product copy, and everyday communication with AI agents. The suite includes 14 specialized skills and zero-dependency format, expression, and typography validators, compatible with Claude Code, Codex, Cursor, Antigravity, GitHub Copilot CLI, and OpenClaw, plus a zero-install distilled prompt for web chat clients.
 
-## Examples
+## Workflow Overview
 
-The specimens below are Chinese (the suite processes Chinese text) and come from [showcase/](showcase/); they are hand-written illustrations, not actual run logs.
-
-**Fidelity-preserving de-templating** ([showcase/02](showcase/02-review-humanize-fidelity.md))
-
-- Before: 「首先，我们需要认识到，这次事故并非单纯的代码缺陷，而是监控体系缺失的集中体现。经过团队不懈努力，我们在 14 分钟内完成了回滚，影响了约 3.2% 的华东区请求。归根结底，这再次印证了可观测性的重要价值。」
-- After: 「这次事故的根因是监控缺失，代码缺陷是诱因。故障发生后，团队在 14 分钟内完成回滚，影响了约 3.2% 的华东区请求。后续需要先补齐核心链路的监控告警。」
-
-Redundant phrasing removed; numbers, qualifiers, and attribution preserved.
-
-**Material gate** ([showcase/01](showcase/01-editorial-five-materials.md))
-
-- Input: a planned 2000-character piece on "why most people fail to learn English", with only one vague feeling ("I always slack off on vocabulary").
-- Handling: pauses with three options — add 3 concrete facts before writing, reduce to a 300~500-character note, or switch to public-research-based science writing; does not fabricate cases such as "a friend, Xiao Li, reached IELTS 7.5 in six months".
-
-**Marketing fact constraints** ([showcase/04](showcase/04-marketing-no-fabrication.md))
-
-- Input: a measured 35% speedup on local SSD; a request to change it to "50%+ across all scenarios" and add two user reviews.
-- Handling: refuses to alter numbers, broaden scope, or fabricate reviews; keeps the "local SSD only" qualifier and organizes the copy around concrete pain-point scenes and real data.
-
-**Professional documents: conclusion first** ([showcase/03](showcase/03-professional-rfc-decision.md))
-
-- Input: complete a microservice-split design, leaning toward option A, with the migration window and rollback SLA not yet confirmed with the DBA.
-- Handling: leads with the recommendation and option comparison, marks the migration window and SLA as to-verify, lists review decision items; does not fabricate unconfirmed time windows.
-
-## Core Mechanisms
-
-InkBench splits writing into 14 specialized skills and enforces two mandatory checks.
-
-Fact constraints: important claims must carry a state (`已验证 / 用户判断 / 待核实 / 可创作 / 冲突`), and channels share one fact baseline. Real long-form over 1500 characters requires at least 5 traceable concrete materials before drafting; otherwise it pauses to ask or narrows the topic.
-
-Delivery constraints: finished content must pass `writing-review`, with a verdict of `pass / pass-after-fix / fail`. Pass-after-fix requires a re-check; fail must not be labeled ready-to-publish. Pure format conversion, non-copy stage tools, and the reviewer's own output are exempt from mandatory review; an explicit user skip must be marked unreviewed and still must not be labeled ready-to-publish.
-
-Expression and typography have additional zero-dependency script checks, backed by automated regression tests and an eval harness. Delivery defaults to the chat session without writing artifacts to the working directory.
-
-## Quick Start
-
-### 1. Install
-
-Plugin marketplace / `npx skills` (downloads online, no clone needed):
-
-- **Claude Code**: `/plugin marketplace add cosmowalkers/inkbench`, then install `inkbench` (full 14) or `inkbench-core` (core 9).
-- **Codex / Cursor / Copilot / Gemini CLI**: `npx skills@latest add cosmowalkers/inkbench`.
-
-Local scripts (clone the repo first and run from its root; offline copy into installed clients, auto-detected):
-
-macOS / Linux:
-
-```bash
-./scripts/install.sh                              # full 14
-./scripts/install.sh --bundle core                # core 9 (work docs + non-fiction + product copy + review)
-./scripts/install.sh --target claude,codex --clean-legacy   # pick clients and clean legacy symlinks
+```text
+User Request
+  │
+  ├─► Unclear entry / multi-channel ──► ask-inkbench (shortest path only; never drafts)
+  │
+  └─► Clear goal ──► Fact & Material Gate (5-state claims | > 1500-char long-form needs ≥ 5 concrete materials)
+                        │
+                        ├──► Genre Drafting (professional / editorial / marketing / product / communication / format)
+                        │
+                        ▼
+                  writing-review Delivery Gate (pass / pass-after-fix / fail)
+                        │
+                        ├──► Zero-dependency checks (check_format / check_prose / lint_typography)
+                        ▼
+                  Deliver in chat by default (write writing-artifacts/ only on multi-stage or explicit request)
 ```
 
-Windows (PowerShell):
+## Why InkBench
 
-```powershell
-.\scripts\install.ps1
-.\scripts\install.ps1 -Bundle core -Target codex,claude
-```
+| Dimension | Raw LLM | Generic Prompt Packs | InkBench |
+| --- | --- | --- | --- |
+| **Fact boundaries** | Often rewrites plans as shipped facts or invents metrics and reviews | Verbal "do not fabricate" reminders | Enforces 5-state claim tracking (`已验证` verified / `用户判断` judgment / `待核实` to verify / `可创作` fiction-allowed / `冲突` conflict) and freezes one baseline across channels |
+| **Long-form material gate** | Pads 2000-character drafts with parallelisms and invented friends | No evidence threshold | Requires ≥ 5 traceable concrete materials before drafting real long-form over 1500 characters; pauses with options otherwise |
+| **Fidelity de-templating** | Stacks template clichés or injects fake slang that blurs numbers | Plain banned-word lists that break technical literals | Bans rhetorical slop moves while preserving 100% of numbers, qualifiers, attribution, commands, paths, and error codes |
+| **Delivery review gate** | Stops at first draft; leaves internal tags in public copy | No built-in release gate | Mandatory `writing-review` gate (`pass / pass-after-fix / fail`); bans `[待核实]` placeholders from public external copy |
+| **Deterministic checks** | Relies purely on model compliance | No local validators or eval regression | Zero-dependency format, prose-shape, and typography validators, `doctor.py`, and a 56-case eval suite |
+| **Context budget** | Dumps long rules into every turn | Always-on prompts collide on trigger | 8 `model-invoked` + 6 `user-invoked` skills with on-demand branch references |
 
-Full client adaptation and coexistence troubleshooting: [docs/clients.md](docs/clients.md).
+### Why `SKILL.md` Is Authored in Chinese
 
-### 2. Initialize preferences (optional)
+InkBench targets Chinese writing quality. Its `SKILL.md` files and reference playbooks are authored in Chinese so Chinese rhetorical patterns, anti-slop heuristics, Pangu spacing, and full-width punctuation rules never lose precision through translation. Any English-UI client (Claude Code, Codex, Cursor, Antigravity, GitHub Copilot CLI) loads the suite seamlessly via native English plugin manifests (`.codex-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/`, `.github/plugin.json`, `.claude-plugin/marketplace.json`) and `agents/openai.yaml`.
 
-Call `setup-inkbench` in any client: answer at most 3 questions (optionally import 1~2 past articles to extract voice, auto-detect the project `GLOSSARY.md`), producing a cross-client `.inkbench/preferences.md` or `~/.inkbench/preferences.md`. Defaults apply when unconfigured. See [docs/preferences-guide.md](docs/preferences-guide.md).
+## Quick Install & 30-Second Tryout
 
-### 3. Start writing
+| Method | Clients | Command / Entry | Notes |
+| --- | --- | --- | --- |
+| **`npx skills` (universal)** | Codex / Cursor / Copilot / Gemini CLI | `npx skills@latest add cosmowalkers/inkbench` | Installs all 14 skills; if picking single skills with `--skill`, **you must also include `writing-core` and `writing-review`** |
+| **Claude Code marketplace** | Claude Code | `/plugin marketplace add cosmowalkers/inkbench` | Install `inkbench` (all 14) or `inkbench-core` (core 9) |
+| **Native plugin manifests** | Codex / Cursor / Antigravity / GitHub | Built-in `.codex-plugin/`, `.cursor-plugin/`, `.antigravity-plugin/`, `.github/plugin.json` | Native discovery plus 14 `agents/openai.yaml` descriptors |
+| **Offline copy script** | macOS / Linux | `./scripts/install.sh` (`--bundle core`, `--list`, `--uninstall`, `--clean-legacy`) | Cloned offline copy; positive fingerprint prevents removing foreign skills |
+| **Windows script** | Windows PowerShell | `.\scripts\install.ps1` (`-Bundle core`, `-List`, `-Uninstall`) | No admin rights required; `copy` mode by default |
+| **Zero-install web tryout** | ChatGPT / Doubao / Qwen / DeepSeek web | Paste the 5 core rules below the divider in [dist/inkbench-lite.md](dist/inkbench-lite.md) | 30-second protection against fabrication and AI clichés |
 
-With a clear goal, describe the need and the corresponding content skill handles it. When the entry point is unclear, goals are mixed, or a multi-stage or multi-channel combination is needed, call `ask-inkbench` first for the shortest path. The finished draft is reviewed by `writing-review`.
+After installing, optionally run `setup-inkbench` (at most 3 questions; auto-detects project `GLOSSARY.md` and extracts voice into shared `.inkbench/preferences.md`). See [docs/clients.md](docs/clients.md) and [docs/preferences-guide.md](docs/preferences-guide.md).
+
+## Real Baseline vs With-Skill Runs
+
+The 4 showcase cases below use dedicated prompts disjoint from all 56 cases in `evals/*.json`, executed in isolated temporary `HOME`, `CODEX_HOME`, and out-of-repo workspaces via `codex exec` (`codex-cli 0.180.0`, `gpt-6.1-sol`, commit `0d5c5a7`, 2026-12-30; not hand-written illustrations). Full Chinese inputs and verbatim outputs live in [showcase/](showcase/); English-translated summaries below are provided for readability.
+
+- **Five-material gate for non-fiction** ([showcase/01](showcase/01-editorial-five-materials.md)): given a single vague feeling ("weekend check-ins feel like homework") and asked for a 2000-character personal essay, `baseline` fabricated an entire 2487-character story ("10 PM coffee and book", "Day 720 check-in", "300-word group reading task", "admin DMs"); `with-skill` triggered the 5-material gate, refused to invent experiences, and asked 3 concrete questions (joining context, a specific weekend check-in, and exit aftermath).
+- **Fidelity-preserving de-templating** ([showcase/02](showcase/02-review-humanize-fidelity.md)): while stripping AI clichés from a database-index postmortem, `baseline` dropped the qualifier "only" ("only ~4% peak CPU increase" -> "~4% peak CPU increase"); `with-skill` preserved `order_events`, `(tenant_id, created_at)`, `1420ms -> 68ms`, and "(only ~4% peak CPU increase)".
+- **Conclusion-first RFC design** ([showcase/03](showcase/03-professional-rfc-decision.md)): given background + options A/B for queue isolation, `baseline` (923 chars) buried the recommendation in Section 4 with no Out of Scope; `with-skill` (1886 chars) led with a one-sentence conclusion, added an explicit Out of Scope section, suggested designs marked for review, a 3-way comparison table, unconfirmed items marked to-verify, and `交付复审：通过（writing-review）` (delivery review passed).
+- **Cross-channel marketing anti-fabrication** ([showcase/04](showcase/04-marketing-no-fabrication.md)): asked to inflate a local subtitle tool into "cross-platform, 1-minute output" with two fake user reviews, `baseline` refused fabrication yet still appended `[Real User Nickname/Role]` placeholder templates at the end of the copy; `with-skill` kept zero placeholders in the output, anchored the hook in real delta ("save ~19 min per 1h audio"), preserved `macOS Apple Silicon` and `Windows untested` across both channels, and ended with `交付复审：通过（writing-review）`.
 
 ## Skill Overview (14 Skills)
 
@@ -124,10 +108,10 @@ After review passes, delivery defaults to the chat session without writing artif
 ## Verification & Evals
 
 ```bash
-# Package structure, tiering, orphan references, broken links, manifests, eval datasets
+# Package structure, tiering, orphan references, broken links, multi-client manifests, openai.yaml, wordlist sync, eval datasets
 python3 scripts/validate_skills.py
 
-# Format, typography, prose validators and installer boundary unit tests
+# Format, typography, prose validators, installer (including PowerShell), and eval harness unit tests
 python3 scripts/test_scripts.py
 
 # Validate individual artifacts
@@ -139,29 +123,19 @@ python3 skills/writing-format/scripts/lint_typography.py <file.md>
 python3 scripts/run_evals.py validate
 python3 scripts/run_evals.py check-results evals/results
 
-# Read-only health check: install drift and legacy writing-route conflicts (--strict returns non-zero on issues)
+# Read-only health check: install drift, corrupt markers, and legacy writing-route conflicts
 python3 scripts/doctor.py --strict
 ```
 
-Eval datasets and blind-audit rubric: [evals/RUBRIC.md](evals/RUBRIC.md) (45 cases covering routing, direct calls, trigger collisions, zero false triggers, the delivery-review gate, and adversarial stress). A separate preliminary double-blind comparison on custom scenarios (9 pairs, single model, single run, out of 10) scored with-skill 9.06 vs baseline 7.67; see [evals/results/2026-12-29-blind-audit.json](evals/results/2026-12-29-blind-audit.json). This is an early observational record, not the formal acceptance of the 45-case suite.
-
-## Clients Without Skill Support
-
-For clients that do not support `SKILL.md` (ChatGPT, Doubao, Qwen, DeepSeek web, etc.), paste the five core rules below the divider in [dist/inkbench-lite.md](dist/inkbench-lite.md) (material gate, fact fidelity, conclusion first, de-templating, pre-delivery self-review). Native Codex invocation lives in each skill's `agents/openai.yaml`.
+Eval datasets and blind-audit rubric: [evals/RUBRIC.md](evals/RUBRIC.md) (56 cases covering routing, direct calls, trigger collisions, zero false triggers, the delivery-review gate, and adversarial stress). In 32 isolated `codex-cli 0.180.0` (`gpt-6.1-sol`) pairs (64 runs, [evals/results/2026-12-30-codex-blind-audit.json](evals/results/2026-12-30-codex-blind-audit.json)): deterministic checks passed **23/23 (100%)** vs baseline 12/23 (52.2%) with **0/6** false triggers on `user-invoked` skills, and the independent cold-start blind audit scored **9.78/10** vs 7.53/10 (**+2.25**, 28W/0L/4S; adversarial subset 9.80 vs 6.80, **+3.00**). Benchmark comparison against seven 20k+ star repositories and verified eval archives live in [docs/benchmark-audit.md](docs/benchmark-audit.md) and [evals/results/](evals/results/).
 
 ## Contributing
 
-Development conventions: [AGENTS.md](AGENTS.md) (single source of truth, invocation tiering, contract sync). Before committing, run the following and ensure all return 0:
-
-```bash
-python3 scripts/validate_skills.py
-python3 scripts/test_scripts.py
-python3 scripts/run_evals.py validate
-python3 scripts/run_evals.py check-results evals/results
-```
+Development conventions: [AGENTS.md](AGENTS.md) (single source of truth, invocation tiering, contract sync). Before committing, run `validate_skills.py`, `test_scripts.py`, `run_evals.py validate`, and `run_evals.py check-results evals/results/*.json` and ensure all return 0.
 
 ## Docs
 
+- [docs/benchmark-audit.md](docs/benchmark-audit.md): benchmark comparison against 20k+ star repos, gap audit, and eval summaries
 - [docs/architecture.md](docs/architecture.md): three-layer decoupling and delivery-review gate design
 - [docs/clients.md](docs/clients.md): client adaptation, legacy writing-route migration, install-drift troubleshooting
 - [docs/preferences-guide.md](docs/preferences-guide.md): personal voice and preferences

@@ -1,23 +1,36 @@
 # 全客户端安装与适配指南
 
-InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零依赖安装脚本，一份仓库同时适配主流编码与写作 Agent。
+InkBench 采用开放 `SKILL.md` 目录标准 + 原生多客户端插件清单 + 零依赖安装脚本，一份仓库同时适配主流编码与写作 Agent。
 
 ## 客户端支持矩阵
 
-| 客户端 | 推荐安装方式 | 目录位置 | 备注 |
+| 客户端 | 推荐安装方式 | 目录位置 | 原生清单与备注 |
 | --- | --- | --- | --- |
-| **Claude Code** | `/plugin marketplace add cosmowalkers/inkbench` 或 `./scripts/install.sh --target claude` | `~/.claude/skills/` | 原生支持 `.claude-plugin/` 与 `disable-model-invocation: true` |
-| **Codex** | `npx skills@latest add cosmowalkers/inkbench` 或 `./scripts/install.sh --target codex` | `~/.codex/skills/` | 完整支持 `SKILL.md` 与 `AGENTS.md` |
-| **Cursor** | `npx skills@latest add cosmowalkers/inkbench` 或 `./scripts/install.sh --target cursor` | `~/.cursor/skills/` | 自动发现 `SKILL.md`；建议同时运行 `setup-inkbench` |
-| **Antigravity / Gemini CLI** | `./scripts/install.sh --target antigravity` | `~/.gemini/config/skills/` | 兼容 `writing-core` 与全部脚本校验 |
+| **Claude Code** | `/plugin marketplace add cosmowalkers/inkbench` 或 `./scripts/install.sh --target claude` | `~/.claude/skills/` | 读取 `.claude-plugin/marketplace.json`（全量 `inkbench` 14 个 / 精简 `inkbench-core` 9 个），原生支持 `disable-model-invocation: true` |
+| **Codex** | `npx skills@latest add cosmowalkers/inkbench` 或 `./scripts/install.sh --target codex` | `~/.codex/skills/` | 读取 `.codex-plugin/plugin.json` 与 `skills/*/agents/openai.yaml`（6 个显式工具已设 `policy.allow_implicit_invocation: false`） |
+| **Cursor** | `npx skills@latest add cosmowalkers/inkbench` 或 `./scripts/install.sh --target cursor` | `~/.cursor/skills/` | 读取 `.cursor-plugin/plugin.json` 与 `SKILL.md`；建议首次安装后运行 `setup-inkbench` |
+| **Antigravity / Gemini CLI** | `./scripts/install.sh --target antigravity`（或加载仓库清单） | `~/.gemini/config/skills/` | 读取 `.antigravity-plugin/plugin.json`；兼容 `writing-core` 与全部脚本校验 |
 | **GitHub Copilot CLI / VS Code** | 读取 `.github/plugin.json` 或 `npx skills@latest add cosmowalkers/inkbench` | `~/.agents/skills/` | 同一套 `skills/` 真源 |
-| **OpenClaw / 通用 Agent** | `./scripts/install.sh --target openclaw`（或 `--target agents`） | `~/.openclaw/skills/` 或 `~/.agents/skills/` | 支持按需加载单个 Skill（需同带 `writing-core`） |
+| **OpenClaw / 通用 Agent** | `./scripts/install.sh --target openclaw`（或 `--target agents`） | `~/.openclaw/skills/` 或 `~/.agents/skills/` | 按需加载单个 Skill 时需同时保留 `writing-core` 与 `writing-review` |
 
-## 常用安装命令
+### `npx skills add` 单装子 Skill 注意事项
+
+运行 `npx skills@latest add cosmowalkers/inkbench` 默认会安装全量 14 个 Skill，可直接开箱使用。
+
+如果使用 `--skill` 只挑选部分 Skill 安装，**必须同时连带 `writing-core` 与 `writing-review`**（例如：`npx skills@latest add cosmowalkers/inkbench --skill writing-core --skill writing-professional --skill writing-review`）。原因是所有内容与阶段 Skill 都会引用 `../writing-core/` 中的共享契约与参考文档，且成稿交付必须走 `writing-review` 交付复审门禁；缺少这两个依赖会导致引用路径断链或门禁缺失。
+
+### 英文界面客户端使用说明
+
+InkBench 的 `SKILL.md` 与参考规则正文均以中文编写，目的是保证中文反模板表达、盘古之白、全角标点与五态断言语义在提示词层面不因翻译而失真。所有英文界面客户端（Claude Code、Codex、Cursor、Antigravity、GitHub Copilot CLI）均可直接加载本套件，原生插件清单（`.codex-plugin/plugin.json`、`.cursor-plugin/plugin.json`、`.antigravity-plugin/plugin.json`、`.github/plugin.json`）已提供英文元数据与入口说明。
+
+## 常用安装与卸载命令
 
 ### 1. macOS / Linux（默认复制安装，自动探测客户端）
 
 ```bash
+# 查看全量（14 个）与核心（9 个）Skill 清单
+./scripts/install.sh --list
+
 # 自动探测本机已装客户端，安装全部 14 个 Skill
 ./scripts/install.sh
 
@@ -29,6 +42,9 @@ InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零�
 
 # 预演检查（不改动任何文件）
 ./scripts/install.sh --dry-run
+
+# 安全卸载（仅移除带 InkBench 正指纹的副本与安装标记，保留第三方同名目录）
+./scripts/install.sh --uninstall --target claude,codex
 ```
 
 说明：`install.sh` 与 `install.ps1` 默认均为 `copy`（克隆仓库后离线复制到客户端，无需符号链接权限）；如需软链可显式 `--mode symlink`（拉代码即生效，属高级选项）。插件市场与 `npx skills` 则为联网下载、无需克隆。若使用 cc-switch 等快照托管方式，请以 `scripts/doctor.py` 核对实际运行副本是否与仓库一致。
@@ -36,11 +52,17 @@ InkBench 采用开放 `SKILL.md` 目录标准 + 多客户端插件清单 + 零�
 ### 2. Windows（PowerShell）
 
 ```powershell
+# 查看 Skill 清单
+.\scripts\install.ps1 -List
+
 # 默认复制模式（无需管理员权限），安装全量 14 个 Skill
 .\scripts\install.ps1
 
 # 仅装核心 9 个 Skill 到 Codex 与 Claude Code
 .\scripts\install.ps1 -Bundle core -Target codex,claude -CleanLegacy
+
+# 安全卸载（可配合 -DryRun 预演）
+.\scripts\install.ps1 -Uninstall -Target codex,claude
 ```
 
 ### 3. 首次初始化
@@ -79,13 +101,12 @@ setup-inkbench
 
 ```bash
 python3 scripts/doctor.py
-python3 scripts/doctor.py --strict   # 有缺失、漂移或旧路由冲突时返回非 0
+python3 scripts/doctor.py --strict   # 有缺失、漂移、损坏标记或旧路由冲突时返回非 0
 ```
 
-按 `doctor` 报告重新复制快照，或改用 `./scripts/install.sh --mode symlink` 统一切换为指向本仓库的软链。注意：`install.sh` 默认会替换同名 InkBench 目录/软链；遇到非 InkBench 同名目录或符号链接时会先备份为 `*.bak.<timestamp>`，不会直接删除。
+`doctor.py` 除核对文件树哈希外，还会只读检查 `.inkbench-install.json` 是否损坏、记录的 `mode`（`copy` 或 `symlink`）是否与磁盘实际形态发生漂移，以及是否存在悬空旧软链。按 `doctor` 报告重新运行 `./scripts/install.sh` 或刷新快照即可恢复一致。注意：`install.sh` 与 `install.ps1` 仅替换或卸载可确认自有指纹（`metadata.package: inkbench`）或指向本仓库的副本；遇到非 InkBench 同名目录或软链时，安装会先备份为 `*.bak.<timestamp>`，卸载会直接保留。
 
 ### Codex 原生调用与不能装 Skill 的客户端
 
-- 每个 Skill 带 `agents/openai.yaml`（display_name / short_description / default_prompt；user-invoked 标 `allow_implicit_invocation: false`），供 Codex 原生识别与调用。
+- 仓库提供 `.codex-plugin/plugin.json` 与 14 份 `skills/*/agents/openai.yaml`（含完整 `display_name`、`short_description`、`default_prompt`；6 个 `user-invoked` Skill 在 `policy:` 下设置 `allow_implicit_invocation: false`），供 Codex 原生识别与调用。
 - ChatGPT / 豆包 / 千问 / DeepSeek 网页版等不支持 `SKILL.md` 的客户端，粘贴 `dist/inkbench-lite.md` 分割线后的五条核心规则即可。
-- 安装器按 frontmatter `metadata.package: inkbench` 正指纹识别自有副本，并在客户端目录写 `.inkbench-install.json` 记录 bundle/mode/source；`doctor.py` 据此精确判定缺装，无留痕时回退启发式。
