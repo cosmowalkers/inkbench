@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "InkBench（墨台）：反 AI 塑料味的事实驱动中文写作 Skill 集，覆盖专业文档、非虚构长文、UX 文案、日常沟通、营销传播、保真审校与格式校验。",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "inkbench",
       "description": "InkBench 完整套件（14 个 Skill）：共享底座、初始化引导、轻量总路由、专业/叙事/产品/沟通/营销写作、交付复审（过审门禁）与只读审校/保真自然化、格式校验与视觉 brief。",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "cosmowalkers"
       },
@@ -38,7 +38,7 @@
     {
       "name": "inkbench-core",
       "description": "InkBench 核心工作与非虚构写作精简包（9 个 Skill）：底座、初始化、路由、材料账本、结构设计、专业文档、非虚构长文、产品文案与交付复审/只读审校/保真自然化。",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "cosmowalkers"
       },

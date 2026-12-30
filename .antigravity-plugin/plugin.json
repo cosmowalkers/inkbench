@@ -1,0 +1,29 @@
+{
+  "name": "inkbench",
+  "displayName": "InkBench (墨台)",
+  "version": "1.2.0",
+  "description": "Evidence-first, anti-slop Chinese writing skill suite covering professional docs, editorial long-form, UX copy, everyday communication, marketing copy, fidelity review, and format checks.",
+  "suggestedPrompts": [
+    "帮我写一份带推荐方案和待决策项的 PRD",
+    "给这段中文技术博客去 AI 味，保留原意、数字和作者口吻",
+    "我要把一份产品发布稿拆成公众号长文和朋友圈短文案，先用 ask-inkbench 规划最短路径"
+  ],
+  "category": "Writing",
+  "keywords": [
+    "writing",
+    "chinese",
+    "editorial",
+    "technical-writing",
+    "ux-writing",
+    "anti-slop",
+    "fact-checking",
+    "skills"
+  ],
+  "author": {
+    "name": "cosmowalkers",
+    "url": "https://github.com/cosmowalkers"
+  },
+  "homepage": "https://github.com/cosmowalkers/inkbench",
+  "repository": "https://github.com/cosmowalkers/inkbench",
+  "license": "MIT"
+}

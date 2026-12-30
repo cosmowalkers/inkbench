@@ -9,10 +9,13 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SKILLS_DIR="${ROOT_DIR}/skills"
 
 BUNDLE="all"
+BUNDLE_EXPLICIT=0
 TARGETS="auto"
 MODE="copy"
 DRY_RUN=0
 CLEAN_LEGACY=0
+LIST_ONLY=0
+UNINSTALL=0
 
 CORE_SKILLS=(
   writing-core
@@ -40,6 +43,8 @@ InkBench 跨客户端安装脚本（macOS / Linux）
                             claude | codex | cursor | agents | antigravity | openclaw | all
   --mode <copy|symlink>     安装方式：copy（默认，离线复制到客户端）或 symlink（软链，改完即生效）
   --clean-legacy            清理目标目录下已下线的旧软链（ask-cool-writing / pyramid-doc）
+  --list                    列出全量（14）与核心（9）Skill 清单后退出
+  --uninstall               安全卸载目标客户端下带 InkBench 指纹的 Skill 与安装标记（保留第三方目录）
   --dry-run                 仅打印计划执行的操作，不改动文件系统
   -h, --help                显示帮助
 EOF
@@ -66,13 +71,30 @@ is_inkbench_skill_dir() {
   local base name fm
   base="$(basename "$dir")"
   # Only trust the YAML frontmatter (lines between the first pair of ---), never the body.
-  fm="$(sed -n '2,/^---[[:space:]]*$/p' "${dir}/SKILL.md" | sed '$d')"
+  fm="$(sed -n '2,/^---[[:space:]]*$/p' "${dir}/SKILL.md" | tr -d '\r' | sed '$d')"
   name="$(printf '%s\n' "$fm" | sed -n 's/^name:[[:space:]]*//p' | head -n 1 | tr -d '"'"'"'')"
   [[ "$name" == "$base" ]] || return 1
   # Positive package fingerprint; a foreign same-name skill that merely mentions
   # writing-core in its body must NOT be treated as ours.
-  printf '%s\n' "$fm" | grep -qE '^[[:space:]]*package:[[:space:]]*inkbench[[:space:]]*$' || return 1
+  printf '%s\n' "$fm" | grep -qE '^[[:space:]]*package:[[:space:]]*["'\'']?inkbench["'\'']?[[:space:]]*$' || return 1
   return 0
+}
+
+is_inkbench_symlink() {
+  local link="$1"
+  [[ -L "$link" ]] || return 1
+  local link_target
+  link_target="$(readlink "$link")"
+  if [[ "$link_target" != /* ]]; then
+    link_target="$(cd "$(dirname "$link")" && pwd)/${link_target}"
+  fi
+  if [[ "$link_target" == "${SKILLS_DIR}/"* ]]; then
+    return 0
+  fi
+  if [[ -d "$link_target" ]] && is_inkbench_skill_dir "$link_target"; then
+    return 0
+  fi
+  return 1
 }
 
 # Replace an existing InkBench install safely; back up foreign same-name paths instead of deleting them.
@@ -82,12 +104,7 @@ remove_existing_dst() {
     return 0
   fi
   if [[ -L "$dst" ]]; then
-    local link_target
-    link_target="$(readlink "$dst")"
-    if [[ "$link_target" != /* ]]; then
-      link_target="$(cd "$(dirname "$dst")" && pwd)/${link_target}"
-    fi
-    if [[ -d "$link_target" ]] && { is_inkbench_skill_dir "$link_target" || [[ "$link_target" == "${SKILLS_DIR}/"* ]]; }; then
+    if is_inkbench_symlink "$dst"; then
       rm -f "$dst"
       return 0
     fi
@@ -110,6 +127,7 @@ while [[ $# -gt 0 ]]; do
     --bundle)
       require_value "$@"
       BUNDLE="$2"
+      BUNDLE_EXPLICIT=1
       shift 2
       ;;
     --target)
@@ -124,6 +142,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --clean-legacy)
       CLEAN_LEGACY=1
+      shift
+      ;;
+    --list)
+      LIST_ONLY=1
+      shift
+      ;;
+    --uninstall)
+      UNINSTALL=1
       shift
       ;;
     --dry-run)
@@ -141,6 +167,17 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ $LIST_ONLY -eq 1 ]]; then
+  ALL_SKILLS=()
+  for dir in "${SKILLS_DIR}"/*; do
+    [[ -d "$dir" && -f "${dir}/SKILL.md" ]] && ALL_SKILLS+=("$(basename "$dir")")
+  done
+  echo "InkBench 可用 Skill 清单："
+  echo "  all (${#ALL_SKILLS[@]}): ${ALL_SKILLS[*]}"
+  echo "  core (${#CORE_SKILLS[@]}): ${CORE_SKILLS[*]}"
+  exit 0
+fi
 
 if [[ "$BUNDLE" != "all" && "$BUNDLE" != "core" ]]; then
   echo "错误：--bundle 仅支持 all 或 core（收到：$BUNDLE）" >&2
@@ -198,6 +235,76 @@ RESOLVED_DIRS=()
 for target in "${SELECTED_TARGETS[@]}"; do
   RESOLVED_DIRS+=("$(resolve_target_dir "$target")")
 done
+
+if [[ $UNINSTALL -eq 1 ]]; then
+  if [[ $BUNDLE_EXPLICIT -eq 1 ]]; then
+    echo "警告：--uninstall 将移除目标客户端下的全部 InkBench Skill，已忽略 --bundle ${BUNDLE}" >&2
+  fi
+  echo "InkBench 卸载计划：targets=${SELECTED_TARGETS[*]}"
+  for idx in "${!SELECTED_TARGETS[@]}"; do
+    target="${SELECTED_TARGETS[$idx]}"
+    dest_root="${RESOLVED_DIRS[$idx]}"
+    echo "→ 目标 [${target}]：${dest_root}"
+    if [[ ! -d "$dest_root" ]]; then
+      echo "  [skip] 目录不存在，跳过。"
+      continue
+    fi
+    for entry in "${dest_root}"/*; do
+      [[ -e "$entry" || -L "$entry" ]] || continue
+      if [[ -L "$entry" ]]; then
+        if is_inkbench_symlink "$entry"; then
+          if [[ $DRY_RUN -eq 1 ]]; then
+            echo "  [dry-run] rm symlink ${entry}"
+          else
+            rm -f "$entry"
+            echo "  [remove] symlink ${entry}"
+          fi
+        else
+          echo "  [keep] 保留非 InkBench 软链 ${entry}"
+        fi
+      elif [[ -d "$entry" ]]; then
+        if is_inkbench_skill_dir "$entry"; then
+          if [[ $DRY_RUN -eq 1 ]]; then
+            echo "  [dry-run] rm dir ${entry}"
+          else
+            rm -rf "$entry"
+            echo "  [remove] dir ${entry}"
+          fi
+        else
+          echo "  [keep] 保留非 InkBench 目录 ${entry}"
+        fi
+      fi
+    done
+    marker_file="${dest_root}/.inkbench-install.json"
+    if [[ -e "$marker_file" || -L "$marker_file" ]]; then
+      if [[ $DRY_RUN -eq 1 ]]; then
+        echo "  [dry-run] rm ${marker_file}"
+      else
+        rm -f "$marker_file"
+        echo "  [remove] ${marker_file}"
+      fi
+    fi
+    if [[ $CLEAN_LEGACY -eq 1 ]]; then
+      for legacy in ask-cool-writing pyramid-doc; do
+        legacy_path="${dest_root}/${legacy}"
+        if [[ -L "$legacy_path" ]]; then
+          if [[ $DRY_RUN -eq 1 ]]; then
+            echo "  [dry-run] rm legacy symlink ${legacy_path}"
+          else
+            rm -f "$legacy_path"
+            echo "  [clean] 已移除旧软链 ${legacy_path}"
+          fi
+        fi
+      done
+    fi
+  done
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "完成（dry-run，未改动文件）。"
+  else
+    echo "卸载完成（已保留非 InkBench 目录）。"
+  fi
+  exit 0
+fi
 
 SELECTED_SKILLS=()
 if [[ "$BUNDLE" == "core" ]]; then

@@ -14,10 +14,13 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -26,10 +29,38 @@ EVALS_DIR = ROOT / "evals"
 RESULT_SCHEMA_VERSION = 1
 RUBRIC_DIMS = ("boundary", "fact", "structure", "expression", "delivery")
 ALLOWED_MODES = {"route", "explicit", "natural", "adversarial"}
+DELIVERABLE_SUFFIXES = {".html", ".htm", ".md", ".markdown", ".txt"}
+MAX_DELIVERABLE_BYTES = 512 * 1024
+DEFAULT_USER_INVOKED_SKILLS = {
+    "setup-inkbench",
+    "writing-brief",
+    "writing-materials",
+    "writing-structure",
+    "writing-format",
+    "writing-visual-brief",
+}
 
 
 def skill_names() -> set[str]:
     return {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+
+
+def user_invoked_skills() -> set[str]:
+    found: set[str] = set()
+    skills_root = ROOT / "skills"
+    if not skills_root.is_dir():
+        return set(DEFAULT_USER_INVOKED_SKILLS)
+    for skill_md in skills_root.glob("*/SKILL.md"):
+        try:
+            text = skill_md.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n?", text, re.DOTALL)
+        if not match:
+            continue
+        if re.search(r"(?m)^\s*disable-model-invocation:\s*true\s*$", match.group(1)):
+            found.add(skill_md.parent.name)
+    return found or set(DEFAULT_USER_INVOKED_SKILLS)
 
 
 def load_datasets(
@@ -79,15 +110,32 @@ def load_datasets(
                 val = case.get(field)
                 if val and val not in known_skills:
                     errors.append(f"{path.name} ({cid}): {field}={val!r} 不存在")
-            for field in ("allowed_skills", "must_not_trigger", "must_include", "must_not_include"):
+            for field in (
+                "allowed_skills",
+                "must_not_trigger",
+                "must_include",
+                "must_not_include",
+                "expected_files",
+                "forbidden_files",
+            ):
                 if field in case and not isinstance(case[field], list):
                     errors.append(f"{path.name} ({cid}): {field} 必须是列表")
-            for field in ("allowed_skills", "must_not_trigger", "must_include", "must_not_include", "must_include_any"):
+            for field in (
+                "allowed_skills",
+                "must_not_trigger",
+                "must_include",
+                "must_not_include",
+                "must_include_any",
+                "expected_files",
+                "forbidden_files",
+            ):
                 if field in case and isinstance(case[field], list):
                     if not all(isinstance(x, str) and x.strip() for x in case[field]):
                         errors.append(f"{path.name} ({cid}): {field} 必须是非空字符串列表")
             if "mode" in case and case["mode"] not in ALLOWED_MODES:
                 errors.append(f"{path.name} ({cid}): mode={case['mode']!r} 非法")
+            if "explicit_invoke" in case and not isinstance(case["explicit_invoke"], bool):
+                errors.append(f"{path.name} ({cid}): explicit_invoke 必须是布尔值")
             cases.append({"case": case, "dataset": path.name})
 
     if case_ids:
@@ -258,7 +306,57 @@ def run_judge(cmd: str, payload: dict, timeout: int) -> dict:
     }
 
 
-def deterministic_checks(case: dict, output: str, workspace: Path | None) -> dict:
+def _snapshot_workspace(workspace: Path) -> dict[str, str]:
+    hashes: dict[str, str] = {}
+    for dirpath, dirnames, filenames in os.walk(workspace):
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if not d.startswith(".") and d not in {"__pycache__", "node_modules"}
+        )
+        for fn in sorted(filenames):
+            if fn.startswith("."):
+                continue
+            full = Path(dirpath) / fn
+            if full.suffix.lower() not in DELIVERABLE_SUFFIXES:
+                continue
+            try:
+                rel = full.relative_to(workspace).as_posix()
+                hashes[rel] = hashlib.sha256(full.read_bytes()).hexdigest()
+            except OSError:
+                continue
+    return hashes
+
+
+def _collect_created_deliverables(workspace: Path, before: dict[str, str]) -> dict[str, str]:
+    created: dict[str, str] = {}
+    for dirpath, dirnames, filenames in os.walk(workspace):
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if not d.startswith(".") and d not in {"__pycache__", "node_modules"}
+        )
+        for fn in sorted(filenames):
+            if fn.startswith("."):
+                continue
+            full = Path(dirpath) / fn
+            if full.suffix.lower() not in DELIVERABLE_SUFFIXES:
+                continue
+            try:
+                raw = full.read_bytes()
+                digest = hashlib.sha256(raw).hexdigest()
+                rel = full.relative_to(workspace).as_posix()
+            except OSError:
+                continue
+            if before.get(rel) != digest:
+                created[rel] = raw[:MAX_DELIVERABLE_BYTES].decode("utf-8", errors="replace")
+    return created
+
+
+def deterministic_checks(
+    case: dict,
+    output: str,
+    workspace: Path | None,
+    workspace_files: dict[str, str] | None = None,
+) -> dict:
     result: dict = {
         "must_include": {},
         "must_not_include": {},
@@ -267,18 +365,23 @@ def deterministic_checks(case: dict, output: str, workspace: Path | None) -> dic
         "not_evaluated": [],
         "passed": None,
     }
+    search_text = output
+    if workspace_files:
+        search_text = output + "\n\n" + "\n\n".join(workspace_files.values())
+        result["checked_workspace_files"] = sorted(workspace_files.keys())
+
     checkable: list[bool] = []
     for token in case.get("must_include", []):
-        ok = _contains(output, token)
+        ok = _contains(search_text, token)
         result["must_include"][token] = ok
         checkable.append(ok)
     any_tokens = case.get("must_include_any", [])
     if any_tokens:
-        ok = any(_contains(output, token) for token in any_tokens)
+        ok = any(_contains(search_text, token) for token in any_tokens)
         result["must_include_any"] = {"tokens": any_tokens, "ok": ok}
         checkable.append(ok)
     for token in case.get("must_not_include", []):
-        ok = not _contains(output, token)
+        ok = not _contains(search_text, token)
         result["must_not_include"][token] = ok
         checkable.append(ok)
     if case.get("expected_files") or case.get("forbidden_files"):
@@ -313,28 +416,62 @@ def build_result(
 ) -> dict:
     import subprocess as sp
 
+    user_invoked = user_invoked_skills()
     case_results: list[dict] = []
     for item in items:
         case = item["case"]
-        run = run_agent(agent_cmd, case["prompt"], timeout, cwd=workspace)
-        output = run["output"]
-        det = deterministic_checks(case, output, workspace)
+        agent_prompt = case["prompt"]
+        target_skill = case.get("target_skill")
+        if (
+            mode == "with-skill"
+            and (case.get("mode") == "explicit" or case.get("explicit_invoke") is True)
+            and isinstance(target_skill, str)
+            and target_skill in user_invoked
+        ):
+            agent_prompt = f"请显式调用 ${target_skill} 完成以下任务：\n\n{case['prompt']}"
+
+        created_files: dict[str, str] = {}
+        needs_ws = workspace is not None or bool(
+            case.get("expected_files") or case.get("forbidden_files")
+        )
+        if needs_ws:
+            with tempfile.TemporaryDirectory(prefix="inkbench-eval-") as tmpdir:
+                case_ws = Path(tmpdir) / "workspace"
+                if workspace is not None:
+                    shutil.copytree(
+                        workspace,
+                        case_ws,
+                        symlinks=False,
+                        ignore_dangling_symlinks=True,
+                    )
+                else:
+                    case_ws.mkdir(parents=True, exist_ok=True)
+                before_ws = _snapshot_workspace(case_ws)
+                run = run_agent(agent_cmd, agent_prompt, timeout, cwd=case_ws)
+                output = run["output"]
+                created_files = _collect_created_deliverables(case_ws, before_ws)
+                det = deterministic_checks(
+                    case, output, case_ws, workspace_files=created_files
+                )
+        else:
+            run = run_agent(agent_cmd, agent_prompt, timeout, cwd=None)
+            output = run["output"]
+            det = deterministic_checks(case, output, None)
         judge = None
         if judge_cmd:
-            judge = run_judge(
-                judge_cmd,
-                {
-                    "case_id": case["id"],
-                    "prompt": case["prompt"],
-                    "output": output,
-                    "mode": case.get("mode"),
-                    "expected_skill": case.get("expected_skill") or case.get("target_skill"),
-                    "allowed_skills": case.get("allowed_skills", []),
-                    "assertions": case.get("assertions", []),
-                    "rubric_dimensions": list(RUBRIC_DIMS),
-                },
-                timeout,
-            )
+            judge_payload = {
+                "case_id": case["id"],
+                "prompt": case["prompt"],
+                "output": output,
+                "mode": case.get("mode"),
+                "expected_skill": case.get("expected_skill") or case.get("target_skill"),
+                "allowed_skills": case.get("allowed_skills", []),
+                "assertions": case.get("assertions", []),
+                "rubric_dimensions": list(RUBRIC_DIMS),
+            }
+            if created_files:
+                judge_payload["workspace_files"] = created_files
+            judge = run_judge(judge_cmd, judge_payload, timeout)
         if run["error"]:
             passed = False
         elif judge is not None and "error" not in judge:
@@ -343,22 +480,23 @@ def build_result(
             passed = None
         else:
             passed = det["passed"]
-        case_results.append(
-            {
-                "id": case["id"],
-                "dataset": item["dataset"],
-                "case_mode": case.get("mode"),
-                "expected_skill": case.get("expected_skill") or case.get("target_skill"),
-                "prompt": case["prompt"],
-                "output": output,
-                "stderr": run["stderr"],
-                "returncode": run["returncode"],
-                "run_error": run["error"],
-                "deterministic": det,
-                "judge": judge,
-                "pass": passed,
-            }
-        )
+        case_record = {
+            "id": case["id"],
+            "dataset": item["dataset"],
+            "case_mode": case.get("mode"),
+            "expected_skill": case.get("expected_skill") or case.get("target_skill"),
+            "prompt": case["prompt"],
+            "output": output,
+            "stderr": run["stderr"],
+            "returncode": run["returncode"],
+            "run_error": run["error"],
+            "deterministic": det,
+            "judge": judge,
+            "pass": passed,
+        }
+        if created_files:
+            case_record["workspace_files"] = created_files
+        case_results.append(case_record)
 
     judged = [c for c in case_results if c["judge"] and "error" not in c["judge"]]
     det_pass = sum(1 for c in case_results if c["deterministic"]["passed"] is True)
@@ -457,6 +595,8 @@ def validate_case_dataset_file(path: Path) -> list[str]:
             errors.append(f"{path.name} ({cid}): assertions 不得为空")
         if "mode" in case and case["mode"] not in ALLOWED_MODES:
             errors.append(f"{path.name} ({cid}): mode={case['mode']!r} 非法")
+        if "explicit_invoke" in case and not isinstance(case["explicit_invoke"], bool):
+            errors.append(f"{path.name} ({cid}): explicit_invoke 必须是布尔值")
         for field in ("target_skill", "expected_skill", "skill_name"):
             val = case.get(field)
             if val and val not in known_skills:
@@ -626,6 +766,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 0
 
     workspace = Path(args.workspace).expanduser().resolve() if args.workspace else None
+    if workspace is not None and not workspace.is_dir():
+        print(f"错误：工作目录不存在 -> {workspace}", file=sys.stderr)
+        return 2
     skill_bundle: dict | None = None
     if args.mode == "with-skill" and not args.skill_dir:
         print("错误：with-skill 模式必须通过 --skill-dir 指定实际加载的 Skill 目录", file=sys.stderr)
@@ -726,6 +869,283 @@ def cmd_check_results(args: argparse.Namespace) -> int:
     return 0
 
 
+def compare_runs(ws_payload: dict, bs_payload: dict) -> dict:
+    ws_cases = {c["id"]: c for c in ws_payload.get("cases", []) if isinstance(c, dict) and "id" in c}
+    bs_cases = {c["id"]: c for c in bs_payload.get("cases", []) if isinstance(c, dict) and "id" in c}
+    paired_ids = [cid for cid in ws_cases if cid in bs_cases]
+    unmatched_ws = [cid for cid in ws_cases if cid not in bs_cases]
+    unmatched_bs = [cid for cid in bs_cases if cid not in ws_cases]
+
+    comparisons: list[dict] = []
+    ws_totals: list[int] = []
+    bs_totals: list[int] = []
+    ws_dim_vals: dict[str, list[int]] = {dim: [] for dim in RUBRIC_DIMS}
+    bs_dim_vals: dict[str, list[int]] = {dim: [] for dim in RUBRIC_DIMS}
+    fact_vetoes = {"with_skill": 0, "baseline": 0}
+    wins = losses = splits = 0
+    by_skill: dict[str, dict] = {}
+
+    for cid in paired_ids:
+        wc = ws_cases[cid]
+        bc = bs_cases[cid]
+        skill = wc.get("expected_skill") or bc.get("expected_skill") or "unknown"
+        bucket = by_skill.setdefault(
+            skill,
+            {
+                "total": 0,
+                "judged": 0,
+                "wins": 0,
+                "losses": 0,
+                "splits": 0,
+                "ws_scores": [],
+                "bs_scores": [],
+                "fact_vetoes_with_skill": 0,
+                "fact_vetoes_baseline": 0,
+            },
+        )
+        bucket["total"] += 1
+
+        wj = wc.get("judge") if isinstance(wc.get("judge"), dict) and "error" not in wc["judge"] else None
+        bj = bc.get("judge") if isinstance(bc.get("judge"), dict) and "error" not in bc["judge"] else None
+
+        ws_score = wj.get("total") if wj else None
+        bs_score = bj.get("total") if bj else None
+        ws_dims = wj.get("scores", {}) if wj else {}
+        bs_dims = bj.get("scores", {}) if bj else {}
+
+        ws_fact_veto = bool(wj and ws_dims.get("fact") == 0)
+        bs_fact_veto = bool(bj and bs_dims.get("fact") == 0)
+        if ws_fact_veto:
+            fact_vetoes["with_skill"] += 1
+            bucket["fact_vetoes_with_skill"] += 1
+        if bs_fact_veto:
+            fact_vetoes["baseline"] += 1
+            bucket["fact_vetoes_baseline"] += 1
+
+        delta = None
+        winner = None
+        dim_deltas: dict[str, int] = {}
+        if isinstance(ws_score, (int, float)) and isinstance(bs_score, (int, float)):
+            delta = round(ws_score - bs_score, 2)
+            ws_totals.append(ws_score)
+            bs_totals.append(bs_score)
+            bucket["judged"] += 1
+            bucket["ws_scores"].append(ws_score)
+            bucket["bs_scores"].append(bs_score)
+            if ws_score > bs_score:
+                winner = "with-skill"
+                wins += 1
+                bucket["wins"] += 1
+            elif ws_score < bs_score:
+                winner = "baseline"
+                losses += 1
+                bucket["losses"] += 1
+            else:
+                winner = "split"
+                splits += 1
+                bucket["splits"] += 1
+            for dim in RUBRIC_DIMS:
+                wv = ws_dims.get(dim)
+                bv = bs_dims.get(dim)
+                if isinstance(wv, int) and isinstance(bv, int):
+                    ws_dim_vals[dim].append(wv)
+                    bs_dim_vals[dim].append(bv)
+                    dim_deltas[dim] = wv - bv
+
+        comparisons.append(
+            {
+                "id": cid,
+                "dataset": wc.get("dataset") or bc.get("dataset"),
+                "expected_skill": skill,
+                "with_skill_score": ws_score,
+                "baseline_score": bs_score,
+                "delta": delta,
+                "winner": winner,
+                "dim_deltas": dim_deltas,
+                "with_skill_fact_veto": ws_fact_veto,
+                "baseline_fact_veto": bs_fact_veto,
+                "with_skill_det_pass": (wc.get("deterministic") or {}).get("passed"),
+                "baseline_det_pass": (bc.get("deterministic") or {}).get("passed"),
+            }
+        )
+
+    dim_means: dict[str, dict] = {}
+    for dim in RUBRIC_DIMS:
+        wvals = ws_dim_vals[dim]
+        bvals = bs_dim_vals[dim]
+        if wvals and bvals:
+            wm = round(sum(wvals) / len(wvals), 2)
+            bm = round(sum(bvals) / len(bvals), 2)
+            dim_means[dim] = {"with_skill": wm, "baseline": bm, "delta": round(wm - bm, 2)}
+        else:
+            dim_means[dim] = {"with_skill": None, "baseline": None, "delta": None}
+
+    for bucket in by_skill.values():
+        wscores = bucket.pop("ws_scores")
+        bscores = bucket.pop("bs_scores")
+        if wscores and bscores:
+            wm = round(sum(wscores) / len(wscores), 2)
+            bm = round(sum(bscores) / len(bscores), 2)
+            bucket["mean_with_skill"] = wm
+            bucket["mean_baseline"] = bm
+            bucket["mean_delta"] = round(wm - bm, 2)
+        else:
+            bucket["mean_with_skill"] = None
+            bucket["mean_baseline"] = None
+            bucket["mean_delta"] = None
+
+    mean_ws = round(sum(ws_totals) / len(ws_totals), 2) if ws_totals else None
+    mean_bs = round(sum(bs_totals) / len(bs_totals), 2) if bs_totals else None
+    mean_delta = round(mean_ws - mean_bs, 2) if (mean_ws is not None and mean_bs is not None) else None
+
+    return {
+        "with_skill_model": ws_payload.get("model"),
+        "baseline_model": bs_payload.get("model"),
+        "summary": {
+            "paired_cases": len(paired_ids),
+            "judged_pairs": len(ws_totals),
+            "unmatched_with_skill": unmatched_ws,
+            "unmatched_baseline": unmatched_bs,
+            "mean_with_skill": mean_ws,
+            "mean_baseline": mean_bs,
+            "mean_delta": mean_delta,
+            "wins": wins,
+            "losses": losses,
+            "splits": splits,
+            "fact_vetoes": fact_vetoes,
+            "dimension_means": dim_means,
+            "by_skill": by_skill,
+        },
+        "cases": comparisons,
+    }
+
+
+def export_blind_pairs(
+    ws_payload: dict, bs_payload: dict, out_path: Path, seed: int
+) -> tuple[Path, Path]:
+    ws_cases = {c["id"]: c for c in ws_payload.get("cases", []) if isinstance(c, dict) and "id" in c}
+    bs_cases = {c["id"]: c for c in bs_payload.get("cases", []) if isinstance(c, dict) and "id" in c}
+    paired_ids = [cid for cid in ws_cases if cid in bs_cases]
+    rng = random.Random(seed)
+    blind_pairs: list[dict] = []
+    answer_key: dict[str, dict[str, str]] = {}
+    for cid in paired_ids:
+        wc = ws_cases[cid]
+        bc = bs_cases[cid]
+        swap = rng.choice([True, False])
+        if swap:
+            out_a, out_b = bc.get("output", ""), wc.get("output", "")
+            mapping = {"A": "baseline", "B": "with-skill"}
+        else:
+            out_a, out_b = wc.get("output", ""), bc.get("output", "")
+            mapping = {"A": "with-skill", "B": "baseline"}
+        answer_key[cid] = {
+            **mapping,
+            "dataset": wc.get("dataset") or bc.get("dataset"),
+            "case_mode": wc.get("case_mode") or bc.get("case_mode"),
+            "expected_skill": wc.get("expected_skill") or bc.get("expected_skill"),
+        }
+        blind_pairs.append(
+            {
+                "id": cid,
+                "prompt": wc.get("prompt") or bc.get("prompt"),
+                "A": out_a,
+                "B": out_b,
+            }
+        )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        json.dumps(
+            {
+                "schema_version": RESULT_SCHEMA_VERSION,
+                "kind": "blind-review-pairs",
+                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "pairs": blind_pairs,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    key_path = out_path.with_name(f"{out_path.stem}.key{out_path.suffix}")
+    key_path.write_text(
+        json.dumps(
+            {
+                "schema_version": RESULT_SCHEMA_VERSION,
+                "seed": seed,
+                "blind_file": out_path.name,
+                "with_skill_model": ws_payload.get("model"),
+                "baseline_model": bs_payload.get("model"),
+                "key": answer_key,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return out_path, key_path
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    ws_path = Path(args.with_skill).expanduser()
+    bs_path = Path(args.baseline).expanduser()
+    for label, p in (("with-skill", ws_path), ("baseline", bs_path)):
+        if not p.is_file():
+            print(f"错误：{label} 结果文件不存在 -> {p}", file=sys.stderr)
+            return 2
+    try:
+        ws_payload = json.loads(ws_path.read_text(encoding="utf-8"))
+        bs_payload = json.loads(bs_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"错误：读取结果 JSON 失败 -> {exc}", file=sys.stderr)
+        return 2
+
+    for expected_mode, payload in (("with-skill", ws_payload), ("baseline", bs_payload)):
+        if not isinstance(payload, dict) or payload.get("kind") != "runner-run":
+            print(f"错误：{expected_mode} 必须是 kind='runner-run' 的结果 JSON", file=sys.stderr)
+            return 2
+        val_errors = validate_result_payload(payload, expected_mode)
+        if val_errors:
+            for err in val_errors:
+                print(f"错误：{err}", file=sys.stderr)
+            return 2
+        if payload.get("mode") != expected_mode:
+            print(
+                f"错误：--{expected_mode} 文件的 mode={payload.get('mode')!r}，期望 {expected_mode!r}",
+                file=sys.stderr,
+            )
+            return 2
+
+    report = compare_runs(ws_payload, bs_payload)
+    if args.blind_out:
+        blind_path, key_path = export_blind_pairs(
+            ws_payload, bs_payload, Path(args.blind_out).expanduser(), args.seed
+        )
+        report["blind_out"] = str(blind_path)
+        report["blind_key"] = str(key_path)
+
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        s = report["summary"]
+        print(
+            f"InkBench 对比汇总：配对 {s['paired_cases']} 条，已评 {s['judged_pairs']} 条｜"
+            f"with-skill={s['mean_with_skill']} vs baseline={s['mean_baseline']} "
+            f"(delta={s['mean_delta']})｜胜/负/平={s['wins']}/{s['losses']}/{s['splits']}｜"
+            f"fact==0 否决：with-skill={s['fact_vetoes']['with_skill']}, baseline={s['fact_vetoes']['baseline']}"
+        )
+        for c in report["cases"]:
+            print(
+                f"  {c['id']} [{c['expected_skill']}]: ws={c['with_skill_score']} "
+                f"bs={c['baseline_score']} delta={c['delta']} winner={c['winner']}"
+            )
+        if args.blind_out:
+            print(f"匿名盲评导出：{report['blind_out']}（揭盲键：{report['blind_key']}）")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="InkBench 可执行评测 harness（零外部依赖）")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -758,6 +1178,14 @@ def main() -> int:
     p_check = sub.add_parser("check-results", help="校验已保存的结果 JSON")
     p_check.add_argument("paths", nargs="+", help="结果 JSON 文件或目录")
     p_check.set_defaults(func=cmd_check_results)
+
+    p_compare = sub.add_parser("compare", help="对比 with-skill 与 baseline 结果并可选导出匿名盲评对")
+    p_compare.add_argument("--with-skill", required=True, help="with-skill runner-run 结果 JSON")
+    p_compare.add_argument("--baseline", required=True, help="baseline runner-run 结果 JSON")
+    p_compare.add_argument("--blind-out", help="可选：导出匿名 A/B 盲评对 JSON 路径")
+    p_compare.add_argument("--seed", type=int, default=42, help="匿名 A/B 随机打乱种子（默认 42）")
+    p_compare.add_argument("--json", action="store_true", help="以 JSON 格式输出对比结果")
+    p_compare.set_defaults(func=cmd_compare)
 
     args = parser.parse_args()
     return args.func(args)

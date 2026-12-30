@@ -34,6 +34,9 @@ jobs:
       - name: Check prose shape across docs and skills (errors only)
         run: python3 skills/writing-review/scripts/check_prose.py .
 
+      - name: Check Chinese typography across docs and skills
+        run: python3 skills/writing-format/scripts/lint_typography.py README.md README.en.md docs/ skills/ showcase/ dist/
+
   windows-installer:
     runs-on: windows-latest
     env:
@@ -66,6 +69,10 @@ jobs:
             throw 'install.ps1 core copy smoke failed'
           }
           Write-Host "install.ps1 smoke OK"
+
+      - name: Run PowerShell installer unit tests
+        shell: pwsh
+        run: python -m unittest scripts.test_scripts.TestInstallerPowerShell -v
 
       - name: Validate skills and eval datasets on Windows
         shell: pwsh

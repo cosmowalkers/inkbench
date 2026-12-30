@@ -1,0 +1,42 @@
+{
+  "name": "inkbench",
+  "version": "1.2.0",
+  "description": "InkBench (墨台): evidence-first, anti-slop Chinese writing skill suite covering professional docs, editorial long-form, UX copy, everyday communication, marketing copy, fidelity review, and format checks.",
+  "author": {
+    "name": "cosmowalkers",
+    "url": "https://github.com/cosmowalkers"
+  },
+  "homepage": "https://github.com/cosmowalkers/inkbench",
+  "repository": "https://github.com/cosmowalkers/inkbench",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "chinese",
+    "editorial",
+    "technical-writing",
+    "ux-writing",
+    "anti-slop",
+    "fact-checking",
+    "skills"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "InkBench (墨台)",
+    "shortDescription": "Evidence-first, anti-slop Chinese writing skill suite with delivery review and deterministic checks.",
+    "longDescription": "InkBench splits Chinese writing into 14 specialized skills with five-state claim tracking, a five-material gate for real long-form pieces, mandatory writing-review delivery checks, and zero-dependency Markdown, HTML, prose-shape, and typography validators.",
+    "developerName": "cosmowalkers",
+    "category": "Writing",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "用 InkBench 写一份技术方案，结论先行并标出待核实项",
+      "用 writing-review 帮我给这段文字去 AI 味并保留原意与数字",
+      "不确定该用哪个 InkBench 写作 Skill，帮我规划最短路径"
+    ],
+    "websiteURL": "https://github.com/cosmowalkers/inkbench",
+    "supportURL": "https://github.com/cosmowalkers/inkbench/issues"
+  }
+}

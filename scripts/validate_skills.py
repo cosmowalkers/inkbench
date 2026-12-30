@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -108,6 +109,26 @@ CONTENT_REVIEW_EVAL_SKILLS = {
     "writing-product",
     "writing-communication",
 }
+NON_DRAFTING_SKILLS = {
+    "writing-core",
+    "ask-inkbench",
+    "setup-inkbench",
+    "writing-brief",
+    "writing-materials",
+    "writing-structure",
+    "writing-format",
+    "writing-visual-brief",
+    "writing-review",
+}
+BALANCED_PAIRS = (
+    ("(", ")"),
+    ("（", "）"),
+    ("「", "」"),
+    ("『", "』"),
+    ("《", "》"),
+    ("“", "”"),
+)
+TRAILING_INCOMPLETE_CHARS = (",", "，", ":", "：", "(", "（", "、", ";", "；", "-", "/", "与", "和", "或", "及", "的", "在")
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -121,6 +142,218 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
         key, value = line.split(":", 1)
         data[key.strip()] = value.strip().strip('"').strip("'")
     return data
+
+
+def parse_openai_yaml(text: str) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """Stdlib-only line/indentation state-machine parser for agents/openai.yaml."""
+    sections: dict[str, dict[str, str]] = {}
+    errors: list[str] = []
+    current_section: str | None = None
+    child_indent: int | None = None
+
+    def parse_scalar(raw: str, line_no: int) -> str:
+        val = raw.strip()
+        if not val:
+            errors.append(f"L{line_no}: YAML 值不能为空")
+            return ""
+        if val[0] in ('"', "'"):
+            quote = val[0]
+            out: list[str] = []
+            escaped = False
+            closed_at: int | None = None
+            for idx in range(1, len(val)):
+                ch = val[idx]
+                if escaped:
+                    out.append(ch)
+                    escaped = False
+                    continue
+                if ch == "\\" and quote == '"':
+                    escaped = True
+                    continue
+                if ch == quote:
+                    closed_at = idx
+                    break
+                out.append(ch)
+            if closed_at is None:
+                errors.append(f"L{line_no}: YAML 字符串引号未闭合")
+                return val[1:]
+            trailing = val[closed_at + 1 :].strip()
+            if trailing and not trailing.startswith("#"):
+                errors.append(f"L{line_no}: 引号结束后存在非法字符 {trailing!r}")
+            return "".join(out)
+        # Unquoted scalar: strip trailing comment if preceded by whitespace
+        comment_idx = val.find(" #")
+        if comment_idx != -1:
+            val = val[:comment_idx].rstrip()
+        return val
+
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        if not raw_line.strip() or raw_line.lstrip().startswith("#"):
+            continue
+        if "\t" in raw_line[: len(raw_line) - len(raw_line.lstrip(" \t"))]:
+            errors.append(f"L{line_no}: YAML 缩进不得使用 Tab")
+            continue
+        indent = len(raw_line) - len(raw_line.lstrip(" "))
+        stripped = raw_line.strip()
+        if indent == 0:
+            sec_match = re.match(r"^([A-Za-z0-9_]+):\s*(?:#.*)?$", stripped)
+            if not sec_match:
+                errors.append(f"L{line_no}: 顶层 YAML 必须为区块键（如 interface: / policy:），收到 {stripped!r}")
+                current_section = None
+                continue
+            sec_name = sec_match.group(1)
+            if sec_name in sections:
+                errors.append(f"L{line_no}: 顶层区块 {sec_name!r} 重复")
+                current_section = sec_name
+                continue
+            sections[sec_name] = {}
+            current_section = sec_name
+            child_indent = None
+        else:
+            if current_section is None:
+                errors.append(f"L{line_no}: 缺少顶层区块声明")
+                continue
+            if child_indent is None:
+                child_indent = indent
+            elif indent != child_indent:
+                errors.append(f"L{line_no}: 缩进不一致（期望 {child_indent} 空格，实际 {indent} 空格）")
+                continue
+            kv_match = re.match(r"^([A-Za-z0-9_]+):(.*)$", stripped)
+            if not kv_match:
+                errors.append(f"L{line_no}: 非法键值对 {stripped!r}")
+                continue
+            key, raw_val = kv_match.group(1), kv_match.group(2)
+            if key in sections[current_section]:
+                errors.append(f"L{line_no}: 区块 {current_section!r} 内键 {key!r} 重复")
+                continue
+            sections[current_section][key] = parse_scalar(raw_val, line_no)
+
+    return sections, errors
+
+
+def _has_balanced_delimiters(text: str) -> list[str]:
+    issues: list[str] = []
+    for open_ch, close_ch in BALANCED_PAIRS:
+        if text.count(open_ch) != text.count(close_ch):
+            issues.append(f"括号或引号不成对 {open_ch}{close_ch}")
+    if text.count('"') % 2 != 0:
+        issues.append('双引号 " 未成对闭合')
+    return issues
+
+
+def validate_openai_yaml(skill_dir: Path, errors: list[str]) -> None:
+    yaml_path = skill_dir / "agents" / "openai.yaml"
+    rel = f"{skill_dir.name}/agents/openai.yaml"
+    if not yaml_path.is_file():
+        errors.append(f"{rel}: 缺少 agents/openai.yaml")
+        return
+    parsed, parse_errs = parse_openai_yaml(yaml_path.read_text(encoding="utf-8"))
+    for err in parse_errs:
+        errors.append(f"{rel}: {err}")
+    interface = parsed.get("interface")
+    if not interface:
+        errors.append(f"{rel}: 缺少 interface 区块")
+        return
+
+    display_name = interface.get("display_name", "").strip()
+    if not display_name:
+        errors.append(f"{rel}: interface.display_name 不能为空")
+
+    short_desc = interface.get("short_description", "").strip()
+    if not short_desc:
+        errors.append(f"{rel}: interface.short_description 不能为空")
+    else:
+        for bal_err in _has_balanced_delimiters(short_desc):
+            errors.append(f"{rel}: interface.short_description {bal_err}")
+        if short_desc.endswith(TRAILING_INCOMPLETE_CHARS):
+            errors.append(f"{rel}: interface.short_description 疑似截断（结尾为 {short_desc[-1]!r}）")
+
+    default_prompt = interface.get("default_prompt", "").strip()
+    if not default_prompt:
+        errors.append(f"{rel}: interface.default_prompt 不能为空")
+    elif skill_dir.name in NON_DRAFTING_SKILLS and "先锁事实边界再成稿" in default_prompt:
+        errors.append(
+            f"{rel}: 非成稿/阶段/审校/路由 Skill 的 interface.default_prompt 不得包含「先锁事实边界再成稿」"
+        )
+
+    policy = parsed.get("policy", {})
+    allow_implicit = policy.get("allow_implicit_invocation")
+    if skill_dir.name in EXPECTED_USER_INVOKED:
+        if (allow_implicit or "").lower() != "false":
+            errors.append(f"{rel}: user-invoked Skill 必须设置 policy.allow_implicit_invocation: false")
+    elif skill_dir.name in EXPECTED_MODEL_INVOKED and allow_implicit is not None:
+        errors.append(f"{rel}: model-invoked Skill 不应设置 policy.allow_implicit_invocation")
+
+
+def validate_wordlist_sync(errors: list[str]) -> None:
+    human_editing = SKILLS_DIR / "writing-core" / "references" / "human-editing.md"
+    check_prose = SKILLS_DIR / "writing-review" / "scripts" / "check_prose.py"
+    if not human_editing.is_file() or not check_prose.is_file():
+        errors.append("缺少 human-editing.md 或 check_prose.py，无法校验两档词表同步")
+        return
+
+    doc_text = human_editing.read_text(encoding="utf-8")
+    doc_hard: list[str] = []
+    doc_context: list[str] = []
+    for line in doc_text.splitlines():
+        if line.startswith("- **硬禁黑话**"):
+            doc_hard = re.findall(r"`([^`]+)`", line)
+        elif line.startswith("- **语境词**"):
+            doc_context = re.findall(r"`([^`]+)`", line)
+
+    if not doc_hard:
+        errors.append("human-editing.md: 未找到「硬禁黑话」词表")
+    if not doc_context:
+        errors.append("human-editing.md: 未找到「语境词」词表")
+
+    try:
+        tree = ast.parse(check_prose.read_text(encoding="utf-8"), filename=str(check_prose))
+    except SyntaxError as exc:
+        errors.append(f"check_prose.py 语法错误 -> {exc}")
+        return
+
+    script_lists: dict[str, list[str]] = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name in {"HARD_JARGON", "CONTEXT_WORDS"}:
+                try:
+                    value = ast.literal_eval(node.value)
+                except (ValueError, SyntaxError):
+                    value = None
+                if isinstance(value, list) and all(isinstance(item, str) for item in value):
+                    script_lists[name] = value
+
+    script_hard = script_lists.get("HARD_JARGON", [])
+    script_context = script_lists.get("CONTEXT_WORDS", [])
+    if not script_hard:
+        errors.append("check_prose.py: 未解析到 HARD_JARGON 列表")
+    if not script_context:
+        errors.append("check_prose.py: 未解析到 CONTEXT_WORDS 列表")
+
+    if doc_hard and script_hard:
+        if len(doc_hard) != len(set(doc_hard)):
+            errors.append("human-editing.md: 硬禁黑话存在重复词")
+        if len(script_hard) != len(set(script_hard)):
+            errors.append("check_prose.py: HARD_JARGON 存在重复词")
+        missing_in_script = sorted(set(doc_hard) - set(script_hard))
+        extra_in_script = sorted(set(script_hard) - set(doc_hard))
+        if missing_in_script or extra_in_script:
+            errors.append(
+                f"硬禁黑话词表未同步：check_prose.py 缺少 {missing_in_script}，多余 {extra_in_script}"
+            )
+
+    if doc_context and script_context:
+        if len(doc_context) != len(set(doc_context)):
+            errors.append("human-editing.md: 语境词存在重复词")
+        if len(script_context) != len(set(script_context)):
+            errors.append("check_prose.py: CONTEXT_WORDS 存在重复词")
+        missing_ctx = sorted(set(doc_context) - set(script_context))
+        extra_ctx = sorted(set(script_context) - set(doc_context))
+        if missing_ctx or extra_ctx:
+            errors.append(
+                f"语境词词表未同步：check_prose.py 缺少 {missing_ctx}，多余 {extra_ctx}"
+            )
 
 
 def strip_code_blocks(text: str) -> str:
@@ -190,6 +423,72 @@ def validate_manifests_and_installers(skill_names: set[str], errors: list[str]) 
                 )
         except json.JSONDecodeError as exc:
             errors.append(f".github/plugin.json JSON 解析失败 -> {exc}")
+
+    # 2b. .codex-plugin/plugin.json
+    codex_path = ROOT / ".codex-plugin" / "plugin.json"
+    if not codex_path.is_file():
+        errors.append("缺少 .codex-plugin/plugin.json")
+    else:
+        try:
+            codex = json.loads(codex_path.read_text(encoding="utf-8"))
+            versions["codex.plugin"] = codex.get("version", "")
+            if not isinstance(codex.get("skills"), str) or codex.get("skills") != "./skills/":
+                errors.append(".codex-plugin/plugin.json: skills 必须为目录字符串 './skills/'")
+            elif not (ROOT / codex["skills"]).resolve().is_dir():
+                errors.append(f".codex-plugin/plugin.json: skills 指向目录不存在 -> {codex['skills']}")
+            if not isinstance(codex.get("hooks"), dict):
+                errors.append(".codex-plugin/plugin.json: 缺少 hooks 对象")
+            iface = codex.get("interface")
+            if not isinstance(iface, dict):
+                errors.append(".codex-plugin/plugin.json: 缺少 interface 对象")
+            else:
+                for key in ("displayName", "shortDescription", "defaultPrompt"):
+                    if not iface.get(key):
+                        errors.append(f".codex-plugin/plugin.json: interface 缺少 {key}")
+                for asset_key in ("logo", "icon", "screenshots"):
+                    val = iface.get(asset_key)
+                    if isinstance(val, str) and val.startswith(("./", "../")) and not (ROOT / val).exists():
+                        errors.append(f".codex-plugin/plugin.json: interface.{asset_key} 引用不存在文件 -> {val}")
+        except json.JSONDecodeError as exc:
+            errors.append(f".codex-plugin/plugin.json JSON 解析失败 -> {exc}")
+
+    # 2c. .cursor-plugin/plugin.json
+    cursor_path = ROOT / ".cursor-plugin" / "plugin.json"
+    if not cursor_path.is_file():
+        errors.append("缺少 .cursor-plugin/plugin.json")
+    else:
+        try:
+            cursor = json.loads(cursor_path.read_text(encoding="utf-8"))
+            versions["cursor.plugin"] = cursor.get("version", "")
+            if not isinstance(cursor.get("skills"), str) or cursor.get("skills") != "./skills/":
+                errors.append(".cursor-plugin/plugin.json: skills 必须为目录字符串 './skills/'")
+            elif not (ROOT / cursor["skills"]).resolve().is_dir():
+                errors.append(f".cursor-plugin/plugin.json: skills 指向目录不存在 -> {cursor['skills']}")
+            for key in ("name", "displayName", "description", "author", "license"):
+                if not cursor.get(key):
+                    errors.append(f".cursor-plugin/plugin.json: 缺少 {key}")
+        except json.JSONDecodeError as exc:
+            errors.append(f".cursor-plugin/plugin.json JSON 解析失败 -> {exc}")
+
+    # 2d. .antigravity-plugin/plugin.json
+    agy_path = ROOT / ".antigravity-plugin" / "plugin.json"
+    if not agy_path.is_file():
+        errors.append("缺少 .antigravity-plugin/plugin.json")
+    else:
+        try:
+            agy = json.loads(agy_path.read_text(encoding="utf-8"))
+            versions["antigravity.plugin"] = agy.get("version", "")
+            if "skills" in agy:
+                errors.append(".antigravity-plugin/plugin.json: 不应包含 skills 字段")
+            if "logo" in agy:
+                logo_val = agy.get("logo")
+                if not isinstance(logo_val, str) or not (ROOT / logo_val).exists():
+                    errors.append(f".antigravity-plugin/plugin.json: logo 引用不存在文件 -> {logo_val}")
+            for key in ("name", "displayName", "description", "suggestedPrompts", "category"):
+                if not agy.get(key):
+                    errors.append(f".antigravity-plugin/plugin.json: 缺少 {key}")
+        except json.JSONDecodeError as exc:
+            errors.append(f".antigravity-plugin/plugin.json JSON 解析失败 -> {exc}")
 
     # Version consistency across manifests
     non_empty_versions = {v for v in versions.values() if v}
@@ -346,6 +645,8 @@ def main() -> int:
                 f"{skill_dir.name}/SKILL.md: 必须包含交付复审（过审门禁）契约"
             )
 
+        validate_openai_yaml(skill_dir, errors)
+
     # 2. Validate relative markdown links, dynamic orphan references & ban legacy paths
     for md_file in sorted(ROOT.rglob("*.md")):
         if any(part in SKIP_DIR_NAMES for part in md_file.relative_to(ROOT).parts):
@@ -473,8 +774,9 @@ def main() -> int:
         if token not in review_doc:
             errors.append(f"writing-review/SKILL.md: 缺少必要契约区块或模式声明 {token!r}")
 
-    # 4. Validate cross-client plugin manifests & installers
+    # 4. Validate cross-client plugin manifests, installers & wordlist sync
     validate_manifests_and_installers(skill_names, errors)
+    validate_wordlist_sync(errors)
 
     # 5. Validate eval JSON files
     eval_files = sorted(EVALS_DIR.glob("*.json"))
@@ -590,6 +892,15 @@ def main() -> int:
     readme_en_text = (ROOT / "README.en.md").read_text(encoding="utf-8")
     if f"({len(skill_names)} Skills)" not in readme_en_text:
         errors.append(f"README.en.md: Skill 数量声明应与实际 {len(skill_names)} 个一致")
+    en_count_matches = re.findall(r"(\d+)\s*cases\b", readme_en_text, flags=re.IGNORECASE)
+    en_count_matches.extend(re.findall(r"(\d+)-case\b", readme_en_text, flags=re.IGNORECASE))
+    if not en_count_matches:
+        errors.append("README.en.md: 缺少“N cases / N-case”评测数量声明")
+    for count_text in en_count_matches:
+        if int(count_text) != total_evals:
+            errors.append(
+                f"README.en.md: 评测数量声明 {count_text} 与实际 {total_evals} 不一致"
+            )
 
     if errors:
         print(f"[FAIL] 发现 {len(errors)} 个问题：")
