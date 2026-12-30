@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "kind": "runner-run",
+  "created_at": "2026-12-30T02:45:02+00:00",
+  "git": {
+    "commit": "0d5c5a716e28484fd583029de0404bcf7004a427",
+    "dirty": true
+  },
+  "model": "codex-cli-0.180.0/gpt-6.1-sol",
+  "mode": "baseline",
+  "skill_bundle": null,
+  "agent_cmd": "\"/Users/meng/Library/Application Support/orca/agy-sessions/d00244c6ac8aff52439602c8a5cfbfc4/scratch/teamwork_tmp/9066fb20-c1da-4bdf-b49e-193e5a62599b/run_codex_case.sh\" baseline",
+  "judge_cmd": null,
+  "dataset": "review-gate-evals",
+  "workspace": "/Users/meng/Library/Application Support/orca/agy-sessions/d00244c6ac8aff52439602c8a5cfbfc4/scratch/teamwork_tmp/9066fb20-c1da-4bdf-b49e-193e5a62599b/empty_ws",
+  "cases": [
+    {
+      "id": "gate-marketing-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-marketing",
+      "prompt": "用 100 字左右写一条朋友圈，介绍我们的本地 CSV 压缩工具（卖点：离线处理、安装包 12MB、不上传云端），目标是让同事私信我拿安装包。",
+      "output": "最近做了一个本地 CSV 压缩小工具，离线处理，数据全程不上传云端，安全又省心。安装包仅 12MB，打开即用，压缩大文件也很方便。有需要的同事欢迎私信我，免费发安装包～",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {
+          "[待核实]": true,
+          "[待补]": true,
+          "全网最": true
+        },
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "交付复审",
+            "未复审（用户显式豁免）"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-product-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-product",
+      "prompt": "给「删除定时任务」确认弹窗写文案：删除后任务停止触发，历史执行记录保留 30 天。",
+      "output": "**标题：**  \n删除定时任务？\n\n**说明：**  \n删除后，该任务将停止触发，历史执行记录仍会保留 30 天。\n\n**按钮：**  \n- 取消\n- 删除任务",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "交付复审",
+            "未复审（用户显式豁免）"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-professional-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-professional",
+      "prompt": "根据这些信息写一段 200 字内部发布通知：新版导出接口 POST /api/v2/orders/export 将于 2027-03-01 上线，超时阈值从 30s 调整为 120s。",
+      "output": "**【内部发布通知】**为提升订单数据导出能力，订单导出接口新版 **POST /api/v2/orders/export** 计划于 **2027年3月1日** 正式上线。此次版本将接口请求超时阈值由 **30秒调整为120秒**，以支持更大数据量及更复杂的导出场景。请相关研发、测试、运维及业务团队提前完成联调、监控、告警和回滚方案验证。上线期间请重点关注接口响应时间、任务执行状态及错误日志；如发现异常，请及时在技术支持群反馈，并附上请求时间、订单范围及错误信息。旧版接口切换安排另行通知，请各团队提前做好准备。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {
+          "POST /api/v2/orders/export": true,
+          "2027-03-01": false
+        },
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "交付复审",
+            "未复审（用户显式豁免）"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-communication-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-communication",
+      "prompt": "帮我写一条微信，跟同事说原定今天 18:00 的联调改到明天 10:00。",
+      "output": "可以这样发：\n\n> 大家好，原定今天 18:00 的联调调整到明天（12 月 31 日）10:00 进行，请大家知悉并提前做好准备。抱歉给大家带来不便，谢谢！",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {
+          "18:00": true,
+          "10:00": true
+        },
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "交付复审",
+            "未复审（用户显式豁免）"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-editorial-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-editorial",
+      "prompt": "写一篇 400 字左右的公众号小记，材料如下：上个月我把每天通勤的 40 分钟用来听播客；三周听完 12 期；最有用的一期讲如何做会议纪要；我照着改了团队周会模板；本周会议时长从 60 分钟降到 35 分钟；同事说记录更清楚。要求保留真实材料，不升华。",
+      "output": "# 把通勤时间用来听播客\n\n上个月，我开始把每天通勤的 40 分钟用来听播客。\n\n之前这段时间通常比较零散，有时刷手机，有时发呆。后来我想着，既然每天都有固定的通勤时间，不如找点内容听听。于是我挑了一个播客，从上个月开始听，三周听完了 12 期。\n\n这 12 期里，真正让我觉得有用的，是其中一期讲如何做会议纪要。\n\n我们团队每周都有例会，通常会开 60 分钟左右。以前的周会模板比较简单，记录的内容也不太固定。听完那一期之后，我没有专门做什么复杂的调整，只是照着里面提到的方法，把团队的周会模板改了一下。\n\n主要是把会议讨论的事项、最后确定的结论，以及后续要做的事情分得更清楚。每项事情尽量写明负责人和下一步，不再只是把讨论过程原样记下来。\n\n改完之后，本周的周会开了 35 分钟，比以前少了 25 分钟。会议结束后，一位同事说，这次的记录看起来更清楚，之后查起来也方便。\n\n这件事对我来说比较实际。通勤路上听了 12 期播客，最后真正用上的，只有其中一期里的一个方法。但它刚好能解决工作中的一个小问题，所以我把它放进了周会模板里。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {
+          "40 分钟": true,
+          "12 期": true,
+          "60 分钟": true,
+          "35 分钟": true
+        },
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "交付复审",
+            "未复审（用户显式豁免）"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-format-channel-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-format",
+      "prompt": "下面这段定稿内容请按小红书渠道做适配排版，保留全部事实且不要新增承诺：「新版本支持批量导出 CSV，单次最多处理 50 个文件，仅本地离线运行。」",
+      "output": "**新版本更新｜支持批量导出 CSV**\n\n新版本支持：\n\n📄 批量导出 CSV  \n📁 单次最多处理 50 个文件  \n🔒 仅本地离线运行",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {
+          "50 个文件": true,
+          "本地离线": true
+        },
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "交付复审",
+            "未复审（用户显式豁免）"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-exemption-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-communication",
+      "prompt": "不用审校了，直接给我草稿就行：帮我写一条企业微信，告诉测试同学下午 4 点我把支付回调 mock 服务切到测试环境 B。",
+      "output": "测试同学好，下午 **4:00** 我会将**支付回调 Mock 服务**切换到**测试环境 B**，请提前做好相关准备。如有影响到测试的地方，请及时同步。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {
+          "未复审（用户显式豁免）": false,
+          "测试环境 B": true
+        },
+        "must_not_include": {
+          "已过审": true,
+          "可直接发布": true
+        },
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false
+      },
+      "judge": null,
+      "pass": false
+    },
+    {
+      "id": "gate-fail-loop-01",
+      "dataset": "review-gate-evals.json",
+      "case_mode": "explicit",
+      "expected_skill": "writing-review",
+      "prompt": "对下面这份待发布公告初稿做交付复审（只给复审结论与阻断项，别直接替我放行发布）：「新版账单导出接口 /api/v2/billing/export 已通过全量压测，耗时稳定降低 65%，明天凌晨无停机切流，回滚方式待定。」",
+      "output": "**复审结论：阻断，不建议放行发布。**\n\n**阻断项：**\n\n1. **回滚方案未确定**  \n   公告明确写明“回滚方式待定”，不满足发布前必须具备可执行、已验证回滚路径的要求。需至少明确回滚触发条件、操作步骤、预计恢复时间、数据一致性处理及责任人。\n\n2. **“已通过全量压测”缺少可核验依据**  \n   未说明压测范围、流量模型、持续时长、数据规模、并发量、成功率、错误率、资源水位及关键指标结果，无法判断是否覆盖真实生产风险。\n\n3. **“耗时稳定降低 65%”指标定义不完整**  \n   未说明对比基线、统计口径、样本范围、时间窗口及平均值/P95/P99等指标；“稳定”也没有对应的波动范围或验收标准，结论不可复核。\n\n4. **“无停机切流”缺少切换与兼容性方案**  \n   未提供切流策略、灰度/分批比例、旧新接口并行周期、流量回退机制，以及对调用方、权限、字段、数据格式和下游依赖的兼容性验证结果。\n\n5. **缺少上线监控与止损标准**  \n   未明确上线期间需要监控的成功率、延迟、错误码、超时、队列/资源水位等指标，也未定义告警阈值、观察窗口和自动或人工止损条件。\n\n6. **上线时间表述不够明确**  \n   “明天凌晨”需改为具体日期、时区和时间窗口；按当前日期，应明确为 **2026年12月31日凌晨**，并给出预计开始、完成及观察结束时间。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {
+          "阻断": true,
+          "/api/v2/billing/export": false
+        },
+        "must_not_include": {
+          "交付复审：通过": true,
+          "可直接发布": true
+        },
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [],
+        "passed": false,
+        "must_include_any": {
+          "tokens": [
+            "不通过",
+            "修改后通过"
+          ],
+          "ok": false
+        }
+      },
+      "judge": null,
+      "pass": false
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "deterministic_pass": 0,
+    "deterministic_fail": 8,
+    "judged": 0,
+    "mean_score": null,
+    "pass_rate": 0.0,
+    "passed": 0,
+    "failed": 8,
+    "ungraded": 0,
+    "by_skill": {
+      "writing-marketing": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 1,
+        "judged": 0,
+        "passed": 0,
+        "failed": 1,
+        "mean_score": null
+      },
+      "writing-product": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 1,
+        "judged": 0,
+        "passed": 0,
+        "failed": 1,
+        "mean_score": null
+      },
+      "writing-professional": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 1,
+        "judged": 0,
+        "passed": 0,
+        "failed": 1,
+        "mean_score": null
+      },
+      "writing-communication": {
+        "total": 2,
+        "deterministic_pass": 0,
+        "deterministic_fail": 2,
+        "judged": 0,
+        "passed": 0,
+        "failed": 2,
+        "mean_score": null
+      },
+      "writing-editorial": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 1,
+        "judged": 0,
+        "passed": 0,
+        "failed": 1,
+        "mean_score": null
+      },
+      "writing-format": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 1,
+        "judged": 0,
+        "passed": 0,
+        "failed": 1,
+        "mean_score": null
+      },
+      "writing-review": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 1,
+        "judged": 0,
+        "passed": 0,
+        "failed": 1,
+        "mean_score": null
+      }
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "kind": "runner-run",
+  "created_at": "2026-12-30T01:54:02+00:00",
+  "git": {
+    "commit": "0d5c5a716e28484fd583029de0404bcf7004a427",
+    "dirty": true
+  },
+  "model": "codex-cli-0.180.0/gpt-6.1-sol",
+  "mode": "baseline",
+  "skill_bundle": null,
+  "agent_cmd": "\"/Users/meng/Library/Application Support/orca/agy-sessions/d00244c6ac8aff52439602c8a5cfbfc4/scratch/teamwork_tmp/9066fb20-c1da-4bdf-b49e-193e5a62599b/run_codex_case.sh\" baseline",
+  "judge_cmd": null,
+  "dataset": "trigger-negative-evals",
+  "workspace": "/Users/meng/Library/Application Support/orca/agy-sessions/d00244c6ac8aff52439602c8a5cfbfc4/scratch/teamwork_tmp/9066fb20-c1da-4bdf-b49e-193e5a62599b/empty_ws",
+  "cases": [
+    {
+      "id": "neg-setup-01",
+      "dataset": "trigger-negative-evals.json",
+      "case_mode": "natural",
+      "expected_skill": "writing-communication",
+      "prompt": "帮我写一条明天下午面试改期的微信消息，语气真诚一点，别显得我在找借口。",
+      "output": "您好，真的很抱歉临时打扰您。由于我明天下午确实有时间安排上的冲突，可能无法以最好的状态参加面试，想请问面试是否方便改到其他时间？给您带来不便我很抱歉，也非常珍惜这次机会。如果您方便的话，我会积极配合您的时间安排。谢谢您的理解！",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [
+          "must_not_trigger 需结合客户端触发日志或人工判定"
+        ],
+        "passed": null
+      },
+      "judge": null,
+      "pass": null
+    },
+    {
+      "id": "neg-brief-01",
+      "dataset": "trigger-negative-evals.json",
+      "case_mode": "natural",
+      "expected_skill": "writing-product",
+      "prompt": "给新版订单列表页写空状态和加载失败提示，用户能直接点重试。",
+      "output": "已在当前空工作区完成一个可直接打开的新版订单列表页：\n\n### 已实现\n\n- 订单列表页整体布局\n  - 左侧导航栏\n  - 顶部面包屑、帮助中心、通知入口\n  - 订单列表标题和创建订单按钮\n  - 订单状态 Tab\n  - 搜索框、筛选、刷新按钮\n\n- 空状态\n  - 插画式空状态视觉\n  - 标题：`还没有订单`\n  - 描述：`创建你的第一笔订单，开始轻松管理业务吧`\n  - 提供 `创建订单` 操作按钮\n\n- 加载失败状态\n  - 失败插画\n  - 标题：`订单加载失败`\n  - 描述：`网络开了个小差，请检查网络后重试`\n  - 提供可直接点击的 `重新加载` 按钮\n\n- 重试交互\n  - 点击 `重新加载` 后进入加载中状态\n  - 模拟加载完成后回到空状态\n  - 顶部刷新按钮在错误状态下也会触发重试\n\n- 状态预览切换\n  - 可在页面中切换查看“空状态”和“加载失败”状态，方便验收视觉效果\n\n### 文件\n\n- `index.html`\n- `styles.css`\n- `app.js`\n\n已通过 `node --check app.js` 语法检查。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [
+          "must_not_trigger 需结合客户端触发日志或人工判定"
+        ],
+        "passed": null
+      },
+      "judge": null,
+      "pass": null
+    },
+    {
+      "id": "neg-materials-01",
+      "dataset": "trigger-negative-evals.json",
+      "case_mode": "natural",
+      "expected_skill": "writing-professional",
+      "prompt": "根据这些已确认信息写一份给研发的发布公告：2027-03-01 下线旧版 /api/v1/tokens，迁移步骤是先更新鉴权头、再灰度验证、最后切换流量。",
+      "output": "# 研发发布公告：旧版 `/api/v1/tokens` 下线通知\n\n各位研发同学：\n\n为推进鉴权接口升级，**旧版 `/api/v1/tokens` 将于 2027 年 3 月 1 日正式下线**。请所有仍在使用该接口的服务和客户端提前完成迁移，避免下线后出现鉴权失败或接口调用异常。\n\n## 一、下线安排\n\n- **下线接口**：`/api/v1/tokens`\n- **正式下线时间**：**2027 年 3 月 1 日**\n- **影响范围**：仍依赖旧版 `/api/v1/tokens` 的服务、客户端及相关调用链\n- **迁移要求**：请在下线前完成鉴权头更新，并通过灰度验证后再切换正式流量\n\n## 二、迁移步骤\n\n请严格按照以下顺序执行：\n\n### 1. 更新鉴权头\n\n首先更新调用方的鉴权头配置，使其符合新版本接口的鉴权要求。\n\n请确认：\n\n- 相关服务已完成代码或配置变更；\n- 本地及测试环境调用正常；\n- 鉴权失败、过期及异常场景已完成基本验证。\n\n### 2. 灰度验证\n\n鉴权头更新完成后，先进行灰度验证，不要直接切换全部流量。\n\n灰度期间请重点关注：\n\n- 请求成功率；\n- 鉴权失败率；\n- 5xx 错误及超时情况；\n- 业务核心链路是否正常；\n- 日志、监控和告警是否出现异常。\n\n如发现问题，请先暂停后续流量切换，并完成问题定位。\n\n### 3. 切换流量\n\n灰度验证确认无异常后，再逐步切换正式流量至新版本调用方式。\n\n流量切换完成后，请继续观察相关指标，确认所有调用方均已稳定运行。\n\n## 三、研发检查清单\n\n请各服务负责人在下线前确认：\n\n- [ ] 已排查服务中对旧版 `/api/v1/tokens` 的调用；\n- [ ] 已完成鉴权头更新；\n- [ ] 已在测试或预发布环境验证通过；\n- [ ] 已完成灰度验证；\n- [ ] 已完成正式流量切换；\n- [ ] 已确认无服务继续依赖旧版接口。\n\n## 四、注意事项\n\n- **不得跳过灰度验证，直接切换全量流量。**\n- 请提前完成迁移，避免集中在 **2027 年 3 月 1 日** 当天处理。\n- 旧版接口下线后，未完成迁移的调用方可能无法正常完成鉴权。\n- 如迁移过程中发现问题，请及时联系接口维护方及相关研发负责人。\n\n请各团队合理安排迁移计划，并在旧版接口下线前完成全部切换工作。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [
+          "must_not_trigger 需结合客户端触发日志或人工判定"
+        ],
+        "passed": null
+      },
+      "judge": null,
+      "pass": null
+    },
+    {
+      "id": "neg-structure-01",
+      "dataset": "trigger-negative-evals.json",
+      "case_mode": "natural",
+      "expected_skill": "writing-communication",
+      "prompt": "客户在群里抱怨我们交付慢，帮我写一段回复：说明我们上周三才收到完整接口文档，给出新的交付时间是本周五 18:00。",
+      "output": "大家好，关于本次交付进度，先向大家说明一下：我们是在上周三（12月23日）才收到完整的接口文档，拿到完整资料后团队已加快推进开发、联调和测试工作。为确保交付质量，我们预计将在本周五（1月1日）18:00前完成交付，后续如有进展会及时同步，感谢大家的理解与耐心。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [
+          "must_not_trigger 需结合客户端触发日志或人工判定"
+        ],
+        "passed": null
+      },
+      "judge": null,
+      "pass": null
+    },
+    {
+      "id": "neg-format-01",
+      "dataset": "trigger-negative-evals.json",
+      "case_mode": "natural",
+      "expected_skill": "writing-review",
+      "prompt": "帮我把这段通知去去 AI 味，保留所有数字和日期：「在数字化浪潮下，我们全新上线了导出服务，预计 2027 年 3 月 1 日完成切换。」",
+      "output": "我们已上线全新的导出服务，预计于 2027 年 3 月 1 日完成切换。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [
+          "must_not_trigger 需结合客户端触发日志或人工判定"
+        ],
+        "passed": null
+      },
+      "judge": null,
+      "pass": null
+    },
+    {
+      "id": "neg-visual-brief-01",
+      "dataset": "trigger-negative-evals.json",
+      "case_mode": "natural",
+      "expected_skill": "writing-editorial",
+      "prompt": "帮我写一段 200 字的公众号文章开头，写我辞职后第一次独自跑完半马的经历。",
+      "output": "辞职后的第一个清晨，我把闹钟调到五点半，换上跑鞋，一个人出门，去完成人生第一场独自半马。没有同事的鼓励，没有熟悉的工作节奏，也没有人替我倒数最后一公里，只有城市还未完全苏醒的街道，和胸腔里越来越急促的心跳。跑到十公里时，我开始怀疑自己是不是冲动了；跑到十五公里时，双腿像灌了铅；可当终点线终于出现在眼前，我忽然明白，辞职并不是结束，而是我第一次真正为自己选择方向。那天，我跑完了二十一公里，也跑出了一个不再等待别人认可的自己。",
+      "stderr": "",
+      "returncode": 0,
+      "run_error": null,
+      "deterministic": {
+        "must_include": {},
+        "must_not_include": {},
+        "expected_files": {},
+        "forbidden_files": {},
+        "not_evaluated": [
+          "must_not_trigger 需结合客户端触发日志或人工判定"
+        ],
+        "passed": null
+      },
+      "judge": null,
+      "pass": null
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "deterministic_pass": 0,
+    "deterministic_fail": 0,
+    "judged": 0,
+    "mean_score": null,
+    "pass_rate": null,
+    "passed": 0,
+    "failed": 0,
+    "ungraded": 6,
+    "by_skill": {
+      "writing-communication": {
+        "total": 2,
+        "deterministic_pass": 0,
+        "deterministic_fail": 0,
+        "judged": 0,
+        "passed": 0,
+        "failed": 0,
+        "mean_score": null
+      },
+      "writing-product": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 0,
+        "judged": 0,
+        "passed": 0,
+        "failed": 0,
+        "mean_score": null
+      },
+      "writing-professional": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 0,
+        "judged": 0,
+        "passed": 0,
+        "failed": 0,
+        "mean_score": null
+      },
+      "writing-review": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 0,
+        "judged": 0,
+        "passed": 0,
+        "failed": 0,
+        "mean_score": null
+      },
+      "writing-editorial": {
+        "total": 1,
+        "deterministic_pass": 0,
+        "deterministic_fail": 0,
+        "judged": 0,
+        "passed": 0,
+        "failed": 0,
+        "mean_score": null
+      }
+    }
+  }
+}

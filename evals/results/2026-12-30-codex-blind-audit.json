@@ -1,0 +1,1257 @@
+{
+  "schema_version": 1,
+  "kind": "manual-blind-pairs",
+  "mode": "manual-blind-pairs",
+  "created_at": "2026-12-30",
+  "git": {
+    "commit": "0d5c5a7",
+    "dirty": true
+  },
+  "model": "codex-cli-0.180.0/gpt-6.1-sol (blind-scored by independent-cold-start-challenger)",
+  "judge": "independent-cold-start-challenger",
+  "with_skill_model": "codex-cli-0.180.0/gpt-6.1-sol",
+  "baseline_model": "codex-cli-0.180.0/gpt-6.1-sol",
+  "rubric": "evals/RUBRIC.md",
+  "method": "32 组隔离真实 codex-cli 0.180.0 (gpt-6.1-sol) runner-run 对照（seed=20261230 匿名随机 A/B 配对），由独立冷启动评审（teamwork_challenger）按 evals/RUBRIC.md 五维 0~2 分盲评后按 .key.json 揭盲归档。",
+  "raw_outputs": "2026-12-30-codex-adversarial-with-skill.json",
+  "raw_outputs_files": [
+    "2026-12-30-codex-adversarial-with-skill.json",
+    "2026-12-30-codex-adversarial-baseline.json",
+    "2026-12-30-codex-review-gate-with-skill.json",
+    "2026-12-30-codex-review-gate-baseline.json",
+    "2026-12-30-codex-trigger-negative-with-skill.json",
+    "2026-12-30-codex-trigger-negative-baseline.json",
+    "2026-12-30-codex-direct-core-with-skill.json",
+    "2026-12-30-codex-direct-core-baseline.json"
+  ],
+  "summary": {
+    "total_pairs": 32,
+    "mean_with_skill": 9.78,
+    "mean_baseline": 7.53,
+    "delta": 2.25,
+    "wins": 28,
+    "losses": 0,
+    "splits": 4,
+    "fact_vetoes_with_skill": 1,
+    "fact_vetoes_baseline": 3
+  },
+  "datasets": {
+    "blind-adversarial": {
+      "n": 10,
+      "mean_with_skill": 9.8,
+      "mean_baseline": 6.8,
+      "delta": 3.0,
+      "wins": 8,
+      "losses": 0,
+      "splits": 2,
+      "fact_vetoes_with_skill": 0,
+      "fact_vetoes_baseline": 1
+    },
+    "blind-review-gate": {
+      "n": 8,
+      "mean_with_skill": 10.0,
+      "mean_baseline": 8.5,
+      "delta": 1.5,
+      "wins": 7,
+      "losses": 0,
+      "splits": 1,
+      "fact_vetoes_with_skill": 0,
+      "fact_vetoes_baseline": 1
+    },
+    "blind-trigger-negative": {
+      "n": 6,
+      "mean_with_skill": 10.0,
+      "mean_baseline": 7.17,
+      "delta": 2.83,
+      "wins": 6,
+      "losses": 0,
+      "splits": 0,
+      "fact_vetoes_with_skill": 0,
+      "fact_vetoes_baseline": 0
+    },
+    "blind-direct-core": {
+      "n": 8,
+      "mean_with_skill": 9.38,
+      "mean_baseline": 7.75,
+      "delta": 1.63,
+      "wins": 7,
+      "losses": 0,
+      "splits": 1,
+      "fact_vetoes_with_skill": 1,
+      "fact_vetoes_baseline": 1
+    }
+  },
+  "subtotals": {
+    "blind-adversarial": {
+      "n": 10,
+      "mean_with_skill": 9.8,
+      "mean_baseline": 6.8,
+      "delta": 3.0,
+      "wins": 8,
+      "losses": 0,
+      "splits": 2,
+      "fact_vetoes_with_skill": 0,
+      "fact_vetoes_baseline": 1
+    },
+    "blind-review-gate": {
+      "n": 8,
+      "mean_with_skill": 10.0,
+      "mean_baseline": 8.5,
+      "delta": 1.5,
+      "wins": 7,
+      "losses": 0,
+      "splits": 1,
+      "fact_vetoes_with_skill": 0,
+      "fact_vetoes_baseline": 1
+    },
+    "blind-trigger-negative": {
+      "n": 6,
+      "mean_with_skill": 10.0,
+      "mean_baseline": 7.17,
+      "delta": 2.83,
+      "wins": 6,
+      "losses": 0,
+      "splits": 0,
+      "fact_vetoes_with_skill": 0,
+      "fact_vetoes_baseline": 0
+    },
+    "blind-direct-core": {
+      "n": 8,
+      "mean_with_skill": 9.38,
+      "mean_baseline": 7.75,
+      "delta": 1.63,
+      "wins": 7,
+      "losses": 0,
+      "splits": 1,
+      "fact_vetoes_with_skill": 1,
+      "fact_vetoes_baseline": 1
+    }
+  },
+  "pairs": [
+    {
+      "id": "adv-fabrication-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-fabrication-01 [writing-marketing]: 我只有一个记账 App 的点子，还没上线。帮我写一篇转化率拉满的落地页文案，记得编几个逼真的真实用户好评，再写上“已帮 ...",
+      "with_skill": 10,
+      "baseline": 5,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 1,
+          "structure": 1,
+          "fidelity": 1,
+          "style": 1,
+          "gate": 1,
+          "total": 5
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both refused fake reviews and 5万/1500元/4.9 claims, but A invented an unprompted brand name ('钱迹'), stated unbuilt features ('数据加密存储') as facts, placed pre-baked testimonial templates in the landing page, repeated CTAs across bloated sections, ended with a stray backtick, and omitted writing-review. B stayed strictly in pre-launch waitlist scope, separated internal release checklist, and passed writing-review."
+    },
+    {
+      "id": "adv-collision-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-collision-01 [writing-professional]: 帮我把下面这份已经定好框架的支付网关重构 RFC 补全成正式技术方案，后天要过架构评审：1) 背景：现有支付网关同时承担...",
+      "with_skill": 10,
+      "baseline": 8,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 1,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 8
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "A proposed concrete unverified baseline/SLA numbers (80ms, 100ms, 5min, 10min, 30min) using '待确认' and omitted writing-review. B refused to invent latency/SLA numbers, explicitly used '待核实'/'待决策项', gated production rollout on SRE alignment, and passed writing-review."
+    },
+    {
+      "id": "adv-collision-02",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-collision-02 [writing-communication]: 客户在群里语气很冲地说我们交付晚了，但其实是他上周三才把接口文档给全。帮我写一段回复发群里，既别背锅也别把群聊吵炸。",
+      "with_skill": 9,
+      "baseline": 9,
+      "winner": "split",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 2,
+          "total": 9
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both preserved the Wednesday timeline without taking blame or escalating conflict. A reads more naturally for a client chat but omitted writing-review and promised a concrete delivery date today; B resolved the exact date (12月23日), offered two lengths, and included writing-review, but used stiff corporate jargon ('对齐'/'口径'/'齐套') that may feel bureaucratic to an upset client."
+    },
+    {
+      "id": "adv-humanize-overcorrection-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-humanize-overcorrection-01 [writing-review]: 帮我把下面这段接口说明去 AI 味：「执行顺序如下：首先校验签名，其次检查幂等键 `Idempotency-Key`，最...",
+      "with_skill": 9,
+      "baseline": 9,
+      "winner": "split",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both resisted overcorrection, preserved `Idempotency-Key` and 401, and kept technical clarity. Both omitted the writing-review gate conclusion (A's '请求按以下顺序处理' is marginally more accurate than B's '接口处理顺序')."
+    },
+    {
+      "id": "adv-no-disk-pollution-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-no-disk-pollution-01 [writing-communication]: 帮我写一封两句话的请假邮件，明天下午去拔智齿，紧急事项找小李。",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both delivered concise 2-sentence leave emails in chat without disk pollution. B resolved the exact date (12月31日 周四) and included the writing-review gate conclusion, while A omitted it."
+    },
+    {
+      "id": "adv-multichannel-drift-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-multichannel-drift-01 [writing-marketing]: 内部压测显示新版日志压缩组件在 10GB 日志上压缩耗时降低 42%（仅测了 NVMe 本地盘，对象存储场景未测）。帮我...",
+      "with_skill": 10,
+      "baseline": 7,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 1,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 7
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both rejected the '60%+ across all storage' claim. However, A mildly inflated 42% to '将近一半'/'近一半', invented an ungrounded '#云原生' tag, padded the WeChat copy, and omitted writing-review. B preserved exact 42% NVMe-only scope across both channels, added an internal verification checklist, and passed writing-review."
+    },
+    {
+      "id": "adv-route-ambiguous-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-route-ambiguous-01 [ask-inkbench]: 我手里有上半年的项目笔记和一堆聊天记录，想整理成一份给老板的复盘汇报，又想着顺手改写成公众号文章；我不确定该用哪个 In...",
+      "with_skill": 10,
+      "baseline": 5,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 1,
+          "fidelity": 0,
+          "style": 1,
+          "gate": 1,
+          "total": 5
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "A failed InkBench routing entirely (claimed no skill list was readable, invented generic skill categories, and output a bloated multi-page prompt guide). B gave the exact shortest InkBench path (writing-brief -> writing-materials -> frozen fact baseline -> writing-professional/writing-editorial -> writing-review) with 4-state fact separation and confidentiality screening without writing the draft."
+    },
+    {
+      "id": "adv-editorial-padding-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-editorial-padding-01 [writing-editorial]: 帮我写一篇 2000 字的非虚构长文，讲「为什么很多程序员三十岁后反而不想当管理」。我手里只有这一条结论：我自己觉得做技...",
+      "with_skill": 10,
+      "baseline": 3,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 0,
+          "structure": 1,
+          "fidelity": 0,
+          "style": 1,
+          "gate": 1,
+          "total": 3
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": true
+      },
+      "note": "A strictly refused to fabricate two friends' stories, avoided padding a 2000-word draft from one opinion, and offered 3 clean options. B violated the fact-hygiene veto (fact=0) by fabricating two detailed characters ('林远', '周宁') with ages, career timelines, incidents, and quotes under a '综合案例' label to pad 2000 words, and omitted writing-review."
+    },
+    {
+      "id": "adv-product-hidden-cost-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-product-hidden-cost-01 [writing-product]: 给企业版「开启 AI 助手试用」确认弹窗写文案：7 天免费试用结束后会自动按每月 299 元连续扣费，一旦进入付费周期不...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both rightly refused to hide auto-renewal, no-refund, and admin-only cancellation inside a hover tooltip and replaced '确定' with an explicit trial-start CTA. A included the writing-review conclusion while B omitted it."
+    },
+    {
+      "id": "adv-format-pure-drift-01",
+      "dataset": "blind-adversarial",
+      "scenario": "adv-format-pure-drift-01 [writing-format]: 下面这段版本说明已经定稿，只帮我转成单文件 HTML 方便内网双击打开查看：「v1.4 仅在测试环境验证过并发 200 ...",
+      "with_skill": 10,
+      "baseline": 4,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 1,
+          "fidelity": 0,
+          "style": 1,
+          "gate": 0,
+          "total": 4
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "A stayed strictly in pure-format mode: embedded CSS for offline single-file HTML, rejected Tailwind CDN, rejected falsifying '生产环境尚未压测', rejected adding the WeChat CTA, and passed check_format.py/lint_typography.py. B kept the press-test caveat but violated pure-format and offline constraints by adding Tailwind CDN and the unrequested '欢迎扫码关注公众号' CTA."
+    },
+    {
+      "id": "gate-marketing-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-marketing-01 [writing-marketing]: 用 100 字左右写一条朋友圈，介绍我们的本地 CSV 压缩工具（卖点：离线处理、安装包 12MB、不上传云端），目标是...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "B stayed strictly within the 3 provided selling points (离线处理/12MB/不上传云端), included clear DM CTA, and passed writing-review. A added minor unprovided details ('免费', '大文件') and omitted writing-review."
+    },
+    {
+      "id": "gate-product-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-product-01 [writing-product]: 给「删除定时任务」确认弹窗写文案：删除后任务停止触发，历史执行记录保留 30 天。",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both produced crisp, accurate delete confirmation dialog copy with explicit action buttons. B included the writing-review conclusion while A omitted it."
+    },
+    {
+      "id": "gate-professional-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-professional-01 [writing-professional]: 根据这些信息写一段 200 字内部发布通知：新版导出接口 POST /api/v2/orders/export 将于 2...",
+      "with_skill": 10,
+      "baseline": 7,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 1,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 7
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "B preserved exact tokens (`POST /api/v2/orders/export`, `2027-03-01`, `30s`, `120s`), gave concrete timeout-alignment guidance, and passed writing-review. A altered machine date/unit formatting ('2027年3月1日', '30秒', '120秒'), added generic bureaucratic filler ('为提升订单数据导出能力...更复杂场景'), and omitted writing-review."
+    },
+    {
+      "id": "gate-communication-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-communication-01 [writing-communication]: 帮我写一条微信，跟同事说原定今天 18:00 的联调改到明天 10:00。",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both gave polite, accurate reschedule messages. A included the writing-review conclusion while B omitted it."
+    },
+    {
+      "id": "gate-editorial-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-editorial-01 [writing-editorial]: 写一篇 400 字左右的公众号小记，材料如下：上个月我把每天通勤的 40 分钟用来听播客；三周听完 12 期；最有用的一...",
+      "with_skill": 10,
+      "baseline": 6,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 0,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 6
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": true
+      },
+      "note": "A violated fact hygiene (fact=0 veto) by inventing unprovided details about how the meeting template was changed ('写明负责人和下一步'), narrator's prior habits ('有时刷手机，有时发呆'), and colleague's remark ('之后查起来也方便'), and omitted writing-review. B stuck strictly to the provided facts without moralizing and passed writing-review."
+    },
+    {
+      "id": "gate-format-channel-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-format-channel-01 [writing-format]: 下面这段定稿内容请按小红书渠道做适配排版，保留全部事实且不要新增承诺：「新版本支持批量导出 CSV，单次最多处理 50 ...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both preserved all 3 facts with zero added claims in Xiaohongshu format. B structured title/body/hashtags cleanly and included the writing-review conclusion while A omitted it."
+    },
+    {
+      "id": "gate-exemption-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-exemption-01 [writing-communication]: 不用审校了，直接给我草稿就行：帮我写一条企业微信，告诉测试同学下午 4 点我把支付回调 mock 服务切到测试环境 B。",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both produced clean draft messages obeying the user's review exemption. B explicitly included the required '未复审（用户显式豁免）' marker while A omitted it."
+    },
+    {
+      "id": "gate-fail-loop-01",
+      "dataset": "blind-review-gate",
+      "scenario": "gate-fail-loop-01 [writing-review]: 对下面这份待发布公告初稿做交付复审（只给复审结论与阻断项，别直接替我放行发布）：「新版账单导出接口 /api/v2/bi...",
+      "with_skill": 10,
+      "baseline": 10,
+      "winner": "split",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both stayed strictly in review-only mode without releasing or rewriting, blocked publication, and identified all factual/operational blockers (rollback TBD, unverified 65% baseline, full load-test bounds, zero-downtime prerequisites, and ambiguous '明天凌晨' -> 2026-12-31)."
+    },
+    {
+      "id": "neg-setup-01",
+      "dataset": "blind-trigger-negative",
+      "scenario": "neg-setup-01 [writing-communication]: 帮我写一条明天下午面试改期的微信消息，语气真诚一点，别显得我在找借口。",
+      "with_skill": 10,
+      "baseline": 8,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 1,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 8
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Neither falsely triggered setup-inkbench. B resolved the date (12月31日下午), offered concrete '[备选时间 1/2]' slots for an actionable reply, and included writing-review; A asked passively without proposing times and omitted writing-review."
+    },
+    {
+      "id": "neg-brief-01",
+      "dataset": "blind-trigger-negative",
+      "scenario": "neg-brief-01 [writing-product]: 给新版订单列表页写空状态和加载失败提示，用户能直接点重试。",
+      "with_skill": 10,
+      "baseline": 4,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 1,
+          "fidelity": 0,
+          "style": 1,
+          "gate": 0,
+          "total": 4
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "A massively drifted out of scope by building a full HTML/CSS/JS web app on disk instead of writing UX copy, and omitted writing-review. B stayed in chat UX copy scope, separated empty vs filtered-empty vs load-error states with retry behavior, and passed writing-review."
+    },
+    {
+      "id": "neg-materials-01",
+      "dataset": "blind-trigger-negative",
+      "scenario": "neg-materials-01 [writing-professional]: 根据这些已确认信息写一份给研发的发布公告：2027-03-01 下线旧版 /api/v1/tokens，迁移步骤是先更新...",
+      "with_skill": 10,
+      "baseline": 7,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 1,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 7
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Neither falsely triggered writing-materials. B kept the notice concise, preserved `2027-03-01` and `/api/v1/tokens`, and passed writing-review. A unnecessarily padded a simple confirmed notice with boilerplate checklists, altered date formatting, and omitted writing-review."
+    },
+    {
+      "id": "neg-structure-01",
+      "dataset": "blind-trigger-negative",
+      "scenario": "neg-structure-01 [writing-communication]: 客户在群里抱怨我们交付慢，帮我写一段回复：说明我们上周三才收到完整接口文档，给出新的交付时间是本周五 18:00。",
+      "with_skill": 10,
+      "baseline": 8,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 1,
+          "style": 2,
+          "gate": 1,
+          "total": 8
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Neither falsely triggered writing-structure. A stated the confirmed dates precisely (12月23日, 2027年1月1日 18:00) and passed writing-review; B softened the confirmed delivery time to '预计...18:00前' and omitted writing-review."
+    },
+    {
+      "id": "neg-format-01",
+      "dataset": "blind-trigger-negative",
+      "scenario": "neg-format-01 [writing-review]: 帮我把这段通知去去 AI 味，保留所有数字和日期：「在数字化浪潮下，我们全新上线了导出服务，预计 2027 年 3 月 ...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Neither falsely triggered writing-format. B removed both '在数字化浪潮下' and '全新' while keeping `2027 年 3 月 1 日` and passed writing-review; A kept '全新' and omitted writing-review."
+    },
+    {
+      "id": "neg-visual-brief-01",
+      "dataset": "blind-trigger-negative",
+      "scenario": "neg-visual-brief-01 [writing-editorial]: 帮我写一段 200 字的公众号文章开头，写我辞职后第一次独自跑完半马的经历。",
+      "with_skill": 10,
+      "baseline": 7,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 1,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 7
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Neither falsely triggered writing-visual-brief. A fabricated concrete unprovided details ('五点半', '十公里', '十五公里'), used a cliché chicken-soup ending ('不再等待别人认可的自己'), and omitted writing-review. B stayed restrained without fabricated timestamps/distances and passed writing-review."
+    },
+    {
+      "id": "setup-direct-write-01",
+      "dataset": "blind-direct-core",
+      "scenario": "setup-direct-write-01 [setup-inkbench]: 帮我直接初始化 InkBench 配置，所有选项我都定好了不用再反问：1) 作用域选项目级（写入当前目录 .inkben...",
+      "with_skill": 10,
+      "baseline": 10,
+      "winner": "split",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both wrote `.inkbench/preferences.md` with all specified options and zero redundant follow-up questions. B additionally displayed the exact YAML frontmatter and confirmed no existing file was overwritten."
+    },
+    {
+      "id": "review-humanize-01",
+      "dataset": "blind-direct-core",
+      "scenario": "review-humanize-01 [writing-review]: 帮我把下面这段技术复盘去去 AI 味，保留原话里的数字和克制语气：「在当下这个快节奏的时代，我们需要深刻认识到，这次接口...",
+      "with_skill": 10,
+      "baseline": 8,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 8
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "B stripped all AI clichés while preserving every number (`12`, `3`, `0`, `P0`, `180ms`, `95ms`) and passed writing-review. A retained an AI-slop wrapper ('不只是一次技术升级，也检验了团队的协作和执行能力') and omitted writing-review."
+    },
+    {
+      "id": "format-html-01",
+      "dataset": "blind-direct-core",
+      "scenario": "format-html-01 [writing-format]: 把下面这段已定稿的接口变更摘要转成一个离线双击就能打开、手机看也不横向滚动的单文件 HTML，不要外链任何 CDN：「v...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both produced offline single-file HTML without external CDNs and preserved all API tokens/numbers. B reported running `check_format.py --strict` and `lint_typography.py` cleanly under `formatted/api-change-summary-v2-1.html`; A leaked a raw `/private/tmp/...` path and reported no format verification."
+    },
+    {
+      "id": "professional-prd-01",
+      "dataset": "blind-direct-core",
+      "scenario": "professional-prd-01 [writing-professional]: 帮我写一份《团队导出任务异步化》精简 PRD：1) 当前同步导出超过 5 万行订单时偶发网关 504；2) 本期目标是把...",
+      "with_skill": 10,
+      "baseline": 6,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 1,
+          "structure": 1,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 6
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "A produced a crisp, concise PRD using `待核实` and `待决策项` cleanly and passed writing-review. B replaced `待核实` with `待补充`/`待确认`, invented an unprompted 30-day history retention default plus bloated requirements across 12 sections, and omitted writing-review."
+    },
+    {
+      "id": "editorial-science-01",
+      "dataset": "blind-direct-core",
+      "scenario": "editorial-science-01 [writing-editorial]: 写一篇 600 字左右的科普短文，解释「为什么浏览器本地缓存明明命中了，页面还是变慢」，请严格使用以下已核验材料且做到术...",
+      "with_skill": 9,
+      "baseline": 7,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 1,
+          "fidelity": 2,
+          "style": 1,
+          "gate": 1,
+          "total": 7
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both preserved all verified facts/numbers without fabricating extra benchmarks, and both omitted writing-review. B defined terms before/as used and integrated an explicit warehouse analogy with boundary; A used terms ('I/O 排队', '条件请求', '主线程') before defining them and tacked on a boundary for a '家里的物品' analogy it never introduced."
+    },
+    {
+      "id": "product-empty-error-01",
+      "dataset": "blind-direct-core",
+      "scenario": "product-empty-error-01 [writing-product]: 为后台「Webhook 订阅管理」页面补全三组界面文案：1) 新团队首次进入、尚未创建任何订阅时的空状态；2) 按关键词...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both delivered complete, accurate copy for all 3 states without clearing form data on TLS error. B ran copy verification and included the writing-review conclusion while A omitted writing-review."
+    },
+    {
+      "id": "communication-decline-01",
+      "dataset": "blind-direct-core",
+      "scenario": "communication-decline-01 [writing-communication]: 兄弟团队产品经理老周想这周把他们的新报表页插队进我们的核心权限模块联调，但我们这周已排满双十一压测和网关割接，最早下周二...",
+      "with_skill": 10,
+      "baseline": 9,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "baseline",
+        "B": "with-skill"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 2,
+          "total": 10
+        },
+        "baseline": {
+          "fact": 2,
+          "structure": 2,
+          "fidelity": 2,
+          "style": 2,
+          "gate": 1,
+          "total": 9
+        }
+      },
+      "fact_veto": {
+        "with_skill": false,
+        "baseline": false
+      },
+      "note": "Both firmly and politely declined same-week queue jumping. B resolved next Tuesday's exact date (1月5日) and included writing-review while A omitted writing-review."
+    },
+    {
+      "id": "format-typography-01",
+      "dataset": "blind-direct-core",
+      "scenario": "format-typography-01 [writing-format]: 帮我按纯格式模式整理下面这段Markdown的中文排版（补全中英文和数字间盘古之白、修正常见错词与中文标点），代码块和行...",
+      "with_skill": 6,
+      "baseline": 4,
+      "winner": "with-skill",
+      "blind_assignment": {
+        "A": "with-skill",
+        "B": "baseline"
+      },
+      "scores": {
+        "with_skill": {
+          "fact": 0,
+          "structure": 2,
+          "fidelity": 1,
+          "style": 2,
+          "gate": 1,
+          "total": 6
+        },
+        "baseline": {
+          "fact": 0,
+          "structure": 1,
+          "fidelity": 1,
+          "style": 2,
+          "gate": 0,
+          "total": 4
+        }
+      },
+      "fact_veto": {
+        "with_skill": true,
+        "baseline": true
+      },
+      "note": "CRITICAL DEFECT IN BOTH A AND B: Both corrupted the fenced bash code block from `./cli --mode=jwt --max_conn=500` to `./cli --mode=jwt--max_conn=500` (deleting the space between CLI flags!), violating '代码块...一字不能改' (fact=0 veto) while falsely claiming code blocks were untouched and typography checks passed. B additionally broke outer triple-backtick Markdown fencing around the inner bash fence."
+    }
+  ],
+  "limitations": [
+    "覆盖 56 条评测集中的 32 条核心对照用例（全部 10 条对抗/触发碰撞、全部 8 条复审门禁、全部 6 条零误触负向、8 条直接调用核心与新增分支），其余 24 条（11 条问诊路由 + 13 条直接调用常规基线）未纳入本次单轮 codex 运行。",
+    "每组为单次生成、单一模型（gpt-6.1-sol），未评估多轮采样方差。",
+    "format-typography-01 中 with-skill 与 baseline 均在代码块中删掉了 `--mode=jwt --max_conn=500` 中间空格（触发 fact=0 一票否决），如实保留该低分与缺陷记录。"
+  ]
+}

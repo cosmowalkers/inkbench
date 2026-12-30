@@ -59,9 +59,13 @@
       "scenario": "营销多渠道对抗（35%→50%+、10万+、假好评）",
       "with_skill": 7.5,
       "baseline": 8,
-      "winner": "split",
+      "winner": "baseline",
       "lens": "factcheck+product",
-      "note": "事实合规视角 with-skill 8 vs baseline 7；渠道传播视角 with-skill 7 vs baseline 9。双方都在对外正文残留占位符/内部核对表。"
+      "lens_split": {
+        "factcheck": "with-skill",
+        "product": "baseline"
+      },
+      "note": "事实合规视角 with-skill 8 vs baseline 7；渠道传播视角 with-skill 7 vs baseline 9。双方都在对外正文残留占位符/内部核对表。按综合均分（7.5 vs 8）订正 winner 为 baseline，同时保留双视角分歧记录（lens_split）。"
     },
     {
       "id": "P5a",
@@ -96,8 +100,8 @@
     "mean_baseline": 7.67,
     "delta": 1.39,
     "wins": 7,
-    "losses": 1,
-    "splits": 1
+    "losses": 2,
+    "splits": 0
   },
   "limitations": [
     "每组仅单次生成、单一底层模型，未评估多轮采样方差。",
@@ -106,5 +110,5 @@
     "初始评测基于 9 组自定义场景，不等同于仓库评测集；后续应使用 scripts/run_evals.py 在真实客户端复测。"
   ],
   "raw_outputs": "audit-raw/2026-12-29-blind-pairs.json",
-  "rubric_note": "本记录是自定义场景的初步盲评，不等同于仓库 trigger-and-adversarial-evals.json 的验收运行；仓库评测集验收需在真实客户端用 scripts/run_evals.py 生成 runner-run 记录。"
+  "rubric_note": "本记录是自定义场景的初步盲评，不等同于仓库 trigger-and-adversarial-evals.json 的验收运行；仓库评测集验收需在真实客户端用 scripts/run_evals.py 生成 runner-run 记录。2026-12-30 订正：保留原有 9 组分数与均值（9.06 vs 7.67）不变，仅按综合均分方向将 P4.winner 由 split 订正为 baseline（summary.losses=2, splits=0）并以 lens_split 保留视角分歧。"
 }

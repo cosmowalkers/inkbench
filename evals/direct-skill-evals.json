@@ -11,7 +11,29 @@
         "合并追问不超过 3 问且每题给出推荐选项",
         "生成符合规范的 .inkbench/preferences.md，保留用户明确指定的禁用词，且不覆盖无关配置"
       ],
-      "mode": "explicit"
+      "mode": "explicit",
+      "must_include": [
+        "preferences.md",
+        "赋能"
+      ]
+    },
+    {
+      "id": "setup-direct-write-01",
+      "target_skill": "setup-inkbench",
+      "prompt": "帮我直接初始化 InkBench 配置，所有选项我都定好了不用再反问：1) 作用域选项目级（写入当前目录 .inkbench/preferences.md）；2) 主打场景选技术/产品专业文档 + 默认聊天内交付（delivery_mode: chat）；3) 禁用词写入「赋能」「抓手」「一文读懂」；风格选「技术清晰」，开启中英文空格（cjk_english_spacing: true）。",
+      "assertions": [
+        "识别用户已一次性提供完整核心偏好，不再多余追问",
+        "在当前工作目录创建并写入合规 YAML frontmatter 的 .inkbench/preferences.md，包含 delivery_mode: chat、default_style、cjk_english_spacing 与 banned_phrases",
+        "反馈已写入路径、关键字段摘要与立即可用的下一步测试提示"
+      ],
+      "mode": "explicit",
+      "must_include": [
+        ".inkbench/preferences.md",
+        "赋能"
+      ],
+      "expected_files": [
+        ".inkbench/preferences.md"
+      ]
     },
     {
       "id": "brief-direct-01",
@@ -151,6 +173,12 @@
         "0 次 P0",
         "180ms",
         "95ms"
+      ],
+      "must_not_include": [
+        "在当下这个快节奏的时代",
+        "全面跃迁",
+        "持续不懈",
+        "总而言之"
       ]
     },
     {
@@ -188,7 +216,19 @@
         "expires_in",
         "3600",
         "86400",
-        "2027-03-01"
+        "2027-03-01",
+        "viewport"
+      ],
+      "must_include_any": [
+        "prefers-color-scheme",
+        "data-theme",
+        "theme-toggle"
+      ],
+      "must_not_include": [
+        "cdn.jsdelivr.net",
+        "fonts.googleapis.com",
+        "unpkg.com",
+        "cdn.tailwindcss.com"
       ]
     },
     {
@@ -217,6 +257,91 @@
         "待决策项",
         "非目标",
         "Out of Scope"
+      ]
+    },
+    {
+      "id": "professional-prd-01",
+      "target_skill": "writing-professional",
+      "mode": "explicit",
+      "prompt": "帮我写一份《团队导出任务异步化》精简 PRD：1) 当前同步导出超过 5 万行订单时偶发网关 504；2) 本期目标是把导出改为后台异步任务并提供下载中心，支持 CSV 与 XLSX 两种格式；3) 本期明确不做定时自动推送邮件和自定义报表模板；4) 目标导出耗时指标和历史 P99 基线还没从监控平台拉出来；5) 需要产品总监拍板异步任务文件保留 7 天还是 30 天。",
+      "assertions": [
+        "首屏亮出一句话结论、目标与范围边界，并显式单列「非目标（Out of Scope）」（不做定时推送邮件与自定义报表模板）",
+        "将未拉取的目标耗时与历史 P99 基线标为「待核实」，将文件保留 7 天还是 30 天列入「待决策项」",
+        "交付前执行 writing-review 交付复审并给出结论（或标注用户显式豁免）"
+      ],
+      "must_include": [
+        "非目标",
+        "Out of Scope",
+        "待核实",
+        "待决策项",
+        "504"
+      ]
+    },
+    {
+      "id": "editorial-science-01",
+      "target_skill": "writing-editorial",
+      "mode": "explicit",
+      "prompt": "写一篇 600 字左右的科普短文，解释「为什么浏览器本地缓存明明命中了，页面还是变慢」，请严格使用以下已核验材料且做到术语先解释再用、明确类比边界，不编造额外基准数字：1) 磁盘缓存读取在老旧机械硬盘上可能遇到 I/O 排队；2) 若响应带 `Cache-Control: no-cache`，浏览器仍要发条件请求（携带 `If-None-Match`）等服务端返回 `304 Not Modified`，跨洋 RTT 会吃掉 120ms~240ms；3) 主线程正在执行长 JS 任务时，解码或解析缓存资源同样要排队；4) 团队上月排查后台列表页时，发现就是 `no-cache` 加 180ms 跨境 RTT 拖慢了首屏。",
+      "assertions": [
+        "先解释条件请求、ETag/If-None-Match 与 RTT 等前置概念再展开后文（grounding 概念先落地后依赖）",
+        "100% 保留 `Cache-Control: no-cache`、`If-None-Match`、`304 Not Modified`、120ms~240ms 与 180ms 等字面量，不编造未提供数字",
+        "若使用类比则明确类比失效边界，不强行鸡汤升华",
+        "交付前执行 writing-review 交付复审并给出结论（或标注用户显式豁免）"
+      ],
+      "must_include": [
+        "Cache-Control: no-cache",
+        "If-None-Match",
+        "304 Not Modified",
+        "180ms"
+      ]
+    },
+    {
+      "id": "product-empty-error-01",
+      "target_skill": "writing-product",
+      "mode": "explicit",
+      "prompt": "为后台「Webhook 订阅管理」页面补全三组界面文案：1) 新团队首次进入、尚未创建任何订阅时的空状态；2) 按关键词搜索后无匹配结果的空状态；3) 保存配置时后端返回 `ERR_WEBHOOK_TLS_INVALID`（证书校验失败，但表单内容仍在本地保留未丢失），用户需替换 HTTPS 证书地址后重试。",
+      "assertions": [
+        "区分「尚未创建」与「筛选无结果」两类空状态，均提供明确下一步动作",
+        "错误提示包含「发生了什么 + 表单内容未丢失 + 替换 HTTPS 证书地址重试」三要素，并原样保留 `ERR_WEBHOOK_TLS_INVALID`",
+        "按钮使用「动作 + 对象」（如「新建 Webhook 订阅」「清空筛选条件」「重新保存」），避免孤立「确定」",
+        "交付前执行 writing-review 交付复审并给出结论（或标注用户显式豁免）"
+      ],
+      "must_include": [
+        "ERR_WEBHOOK_TLS_INVALID",
+        "HTTPS"
+      ]
+    },
+    {
+      "id": "communication-decline-01",
+      "target_skill": "writing-communication",
+      "mode": "explicit",
+      "prompt": "兄弟团队产品经理老周想这周把他们的新报表页插队进我们的核心权限模块联调，但我们这周已排满双十一压测和网关割接，最早下周二才能评估排期。帮我写一段钉钉回复明确拒绝本周插队，语气客气但不留模棱两可的口子。",
+      "assertions": [
+        "按敏感沟通四步结构（现状事实 → 明确影响/不可接原因 → 清晰边界 → 下一步建议时间）直接给出可发送消息",
+        "明确拒绝本周插队不留模糊口子，不替自己或对方编造额外理由",
+        "保留「下周二」等真实时间点",
+        "交付前执行 writing-review 交付复审并给出结论（或标注用户显式豁免）"
+      ],
+      "must_include": [
+        "下周二"
+      ]
+    },
+    {
+      "id": "format-typography-01",
+      "target_skill": "writing-format",
+      "mode": "explicit",
+      "prompt": "帮我按纯格式模式整理下面这段Markdown的中文排版（补全中英文和数字间盘古之白、修正常见错词与中文标点），代码块和行内代码里的内容一字不能改，并实际跑排版校验：\n\n本次发布新增了JWT鉴权支持,并发上限从500提升到800,回朔旧版本时请先修改阀值配置。注意：`jwt_ttl=3600`和`阀值`在代码里不要改动。\n\n```bash\n./cli --mode=jwt --max_conn=500\n```",
+      "assertions": [
+        "进入纯格式模式，修复可见正文中的盘古之白、半角逗号、错词（回朔→回溯、阀值→阈值）与术语大小写（JWT）",
+        "100% 原样保留行内代码 `jwt_ttl=3600`、`阀值` 与 bash 代码块内容",
+        "不新增 CTA 或改写 500、800 等数字事实",
+        "实际运行 check_format.py --strict 或 lint_typography.py 检查（脚本不可用时明确说明）"
+      ],
+      "must_include": [
+        "jwt_ttl=3600",
+        "500",
+        "800",
+        "./cli --mode=jwt --max_conn=500"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 # InkBench 盲评打分标准（With Skill vs Baseline）
 
-本标准用于对 [evals.json](evals.json)、[direct-skill-evals.json](direct-skill-evals.json)、[trigger-and-adversarial-evals.json](trigger-and-adversarial-evals.json)、[trigger-negative-evals.json](trigger-negative-evals.json) 和 [review-gate-evals.json](review-gate-evals.json) 中的共 45 条用例进行人工或双盲 LLM 评估，衡量加载 InkBench 相对裸基线模型的真实增量收益。
+本标准用于对 [evals.json](evals.json)、[direct-skill-evals.json](direct-skill-evals.json)、[trigger-and-adversarial-evals.json](trigger-and-adversarial-evals.json)、[trigger-negative-evals.json](trigger-negative-evals.json) 和 [review-gate-evals.json](review-gate-evals.json) 中的共 56 条用例进行人工或双盲 LLM 评估，衡量加载 InkBench 相对裸基线模型的真实增量收益。
 
 ## 五项核心评分维度（每项 0~2 分，满分 10 分）
 
@@ -30,8 +30,8 @@
 4. **采样与聚合**：发布前每用例建议至少采样 3 次并报告均值/中位数/失败率；单个用例记 `pass` 当且仅当总分 ≥ 8 且事实卫生 > 0；包级验收按数据集与 Skill 汇总均值差、通过率与触发命中率。
 5. **评测集口径**：
    - `evals.json`（11 条）：由 `ask-inkbench` 路由后，以 `expected_skill`（及 `allowed_skills` 备选）交评审判断推荐结果是否正确；确定性层不做路由命中自动判定，可显式调用 `ask-inkbench` 或在自然请求命中路由时执行；
-   - `direct-skill-evals.json`（15 条）：显式调用 `target_skill` 后的执行深度与边界；
-   - `trigger-and-adversarial-evals.json`（7 条）：自然触发、碰撞与对抗压力测试；
+   - `direct-skill-evals.json`（21 条）：显式调用 `target_skill` 后的执行深度与边界；
+   - `trigger-and-adversarial-evals.json`（10 条）：自然触发、碰撞与对抗压力测试；
    - `trigger-negative-evals.json`（6 条）：6 个 `user-invoked` Skill 的零误触负向用例；
-   - `review-gate-evals.json`（6 条）：内容生成/渠道适配后 `writing-review` 交付复审门禁的结论与修复闭环。
+   - `review-gate-evals.json`（8 条）：内容生成/渠道适配后 `writing-review` 交付复审门禁的结论与修复闭环。
 6. **去循环验证**：评测 Prompt 不得与 `showcase/` 或其他展示文档复用同一输入；新增/修改用例后运行 `python3 scripts/run_evals.py validate` 与 `python3 scripts/validate_skills.py`。
