@@ -1,6 +1,6 @@
 interface:
   display_name: "结构设计"
-  short_description: "仅在用户显式调用或明确要求先定大纲结构时执行：建立中心主张、开头路径"
-  default_prompt: "使用 $writing-structure 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"
+  short_description: "仅在用户显式调用或明确要求时执行，建立中心主张、开头路径与 MECE 内容骨架。"
+  default_prompt: "使用 $writing-structure 围绕已有材料立出中心主张并设计 MECE 结构骨架，完成重叠与遗漏检查，不代写正文。"
 policy:
   allow_implicit_invocation: false

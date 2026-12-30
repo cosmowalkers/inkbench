@@ -9,7 +9,8 @@ description: "撰写或重构工作与专业文档：PRD、需求说明、技术
 
 让读者在最短时间内**做出决策、理解系统或无歧义执行操作**。先锁死事实、边界条件、完成状态与操作顺序，再打磨表达。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；涉及技术与文档规范时读取 [technical-style.md](../writing-core/references/technical-style.md)，按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[channel-presets.md](../writing-core/references/channel-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+- **必读参考**：`writing-core`（[SKILL.md](../writing-core/SKILL.md)）、[technical-style.md](../writing-core/references/technical-style.md)（技术与文档规范），以及下方对应体裁的一份专用指南；
+- **按需查阅（仅异常/落盘时读取）**：需预设风格或渠道约束时读 [style-presets.md](../writing-core/references/style-presets.md) / [channel-presets.md](../writing-core/references/channel-presets.md)，遇高风险断言或材料冲突时读 [claim-status.md](../writing-core/references/claim-status.md) / [conflict-resolution.md](../writing-core/references/conflict-resolution.md)，多阶段交接或落盘时读 [workflow-contract.md](../writing-core/references/workflow-contract.md) / [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
 边界：正式决策邮件/对外通知（含明确拍板项与责任归属）、API/教程/操作手册/排障与产品发布公告走本 Skill；日常非正式邮件、私信、催办、道歉、拒绝走 `writing-communication`；界面内按钮/空状态/错误提示/确认弹窗等微文案走 `writing-product`。
 

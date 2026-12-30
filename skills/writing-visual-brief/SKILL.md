@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # 视觉 brief
 
-把正文里的关系、流程、状态、对比和重点转成可直接交接给绘图 Skill（如 `text2png`、`baoyu-article-illustrator`、`mify-image-gen` 等，以目标环境实际已安装的 Skill 名称为准）或设计师的规格单。**本 Skill 不生成图片，也不修改已有图片。**
+把正文里的关系、流程、状态、对比和重点转成可直接交接给绘图 Skill（如 `text2png` 或当前环境已安装的图表/生图 Skill）或设计师的规格单。**本 Skill 不生成图片，也不修改已有图片。**
 
 先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；按需读取 [channel-presets.md](../writing-core/references/channel-presets.md)、[content-contract.md](../writing-core/references/content-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
@@ -44,7 +44,7 @@ disable-model-invocation: true
   - 风格与色彩方向：
   - 图面文字限制：{如：标签不超过 8 字，正文解释留给文章}
 - **无障碍替代文本（alt）**：{用 1~2 句直接陈述图面表达的核心结论，不写“示意图”}
-- **交接去向与待决策项**：{如 `text2png` / `baoyu-article-illustrator` / 人工设计；待决策项}
+- **交接去向与待决策项**：{如 `text2png` / 环境已安装的图表或生图 Skill / 人工设计；待决策项}
 ```
 
 ## 反模式

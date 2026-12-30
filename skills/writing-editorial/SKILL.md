@@ -9,15 +9,16 @@ description: "撰写非虚构长文、个人叙事与表达类内容：博客、
 
 真正的“活人感”来自**具体材料、清晰说话位置和克制判断**，而不是口头禅、反问排比或凭空升华。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；**撰写非虚构长文、个人经历、行业解读或口播时，必须先读取 [narrative-materials.md](../writing-core/references/narrative-materials.md)**；按需读取 [style-presets.md](../writing-core/references/style-presets.md)、[claim-status.md](../writing-core/references/claim-status.md)、[preferences.md](../writing-core/references/preferences.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+- **必读参考**：`writing-core`（[SKILL.md](../writing-core/SKILL.md)）；撰写非虚构长文、个人经历、行业解读或口播时必读 [narrative-materials.md](../writing-core/references/narrative-materials.md)；
+- **按需查阅（仅异常/落盘时读取）**：遇数字/研究高风险断言时读 [claim-status.md](../writing-core/references/claim-status.md)，需预设风格时读 [style-presets.md](../writing-core/references/style-presets.md)，工作区/个人目录存在配置文件时读 [preferences.md](../writing-core/references/preferences.md)，多阶段协作或落盘时读 [workflow-contract.md](../writing-core/references/workflow-contract.md) / [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
-**创作与改稿分离**：动笔前以正向目标为主（具体材料、说话位置、段落增量），不预读详细改稿禁令；初稿完成后再按 [human-editing.md](../writing-core/references/human-editing.md) 与 `writing-review` 保真自然化规则复核去模板化，可用 `writing-review/scripts/check_prose.py` 辅助发现残留塑料味形状。
+**创作与改稿分离**：动笔前以正向目标为主（具体材料、说话位置、段落增量），不预读详细改稿禁令；初稿完成后再按 [human-editing.md](../writing-core/references/human-editing.md) 与 `writing-review` 保真自然化规则复核去模板化，可用 `writing-review` 的 `scripts/check_prose.py`（在外部项目内指向已安装技能目录路径）辅助发现残留塑料味形状。
 
 ## 工作步骤
 
 1. **定作品类型与过材料门禁**：
    - 先分清现实写作、虚构写作还是混合写作；
-   - **现实长文硬门禁**：按 [narrative-materials.md](../writing-core/references/narrative-materials.md)（长篇阈值与体裁分组见该文件）在动笔前核点至少 **5 件可追溯的具体材料**（叙事/亲历类：动作、数字、时间地点、原话、失败、代价、选择、结果、反转证据；议论/科普类：数据、研究、案例、对比基线）。不足 5 件时停下三选一（查公开事实 / 一次最多 3 个具体追问 / 缩小题目或缩短篇幅），严禁编例子凑篇幅。轻交付时不打印材料核点清单；若因材料不足停下或缩题，必须明确说明材料缺口与三选一。
+   - **现实长文硬门禁**：按 [narrative-materials.md](../writing-core/references/narrative-materials.md)（长篇阈值与体裁分组见该文件）在动笔前核点至少 **5 件可追溯的具体材料**（叙事/亲历类：动作、数字、时间地点、原话、失败、代价、选择、结果、反转证据；议论/科普类：数据、研究、案例、对比基线）。不足 5 件时必须立即停下并给出三选一（查公开事实 / 一次最多 3 个具体追问 / 缩小题目或缩短篇幅），**严禁以「合成案例」「虚构示例」「免责声明」名义编造“行业朋友 / 某同事”经历来凑篇幅**（`可创作` 仅适用于用户明确要求写虚构小说/剧本/寓言的场景，不得用于给非虚构长文填补真实性缺口）。轻交付时不打印材料核点清单；因材料不足停下或缩题时，必须明确说明材料缺口与三选一，不输出硬凑的长文。
 2. **锚定说话位置**：先明确谁在说、凭什么知道、触发点是什么、核心判断与依据是什么，以及作者样本（若 `preferences.md` 提供了 `voice_notes` / `voice_samples`）。
 3. **以事情开场，按问题推进**：
    - 开头直接碰到具体场景、冲突或现象，不写“在这个信息爆炸的时代……”“本文将探讨……”；
@@ -44,6 +45,7 @@ description: "撰写非虚构长文、个人叙事与表达类内容：博客、
 - **口头禅假活人**：靠硬塞“说实话”“家人们”“讲真”“笑死”冒充自然语气。
 - **伪反转与鸡汤升华**：全文讲一次普通踩坑，结尾突然拔高成“这何尝不是人生的隐喻 / 时代的缩影”。
 - **把道理重复五遍凑字数**：缺具体动作和代价，只能换五种排比句式反复说同一个观点。
+- **借“合成案例”免责绕过门禁**：现实长文缺材料时，在开头贴一行“以下为合成案例 / 虚构朋友”的免责声明，仍编造朋友故事硬凑成两三千字长文。
 - **擅自补经历**：用户只说“转行前纠结了半年”，成稿里擅自编出“深夜在出租屋看着天花板哭了”。
 - **擅自补感官/心理细节**：用户没提供“凌晨三点”“光标一跳一跳”“松了一口气”，却为了画面感写成确定事实。
 - **默默圆场**：材料里日期或数字互相打架，却自行改日期或回避冲突，不向用户提示。

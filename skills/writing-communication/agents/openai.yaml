@@ -1,4 +1,4 @@
 interface:
   display_name: "日常沟通写作"
-  short_description: "撰写生活与工作日常非正式沟通消息：私信、请假、催办、拒绝、道歉、邀请、感谢、祝福"
-  default_prompt: "使用 $writing-communication 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"
+  short_description: "撰写私信、请假、催办、拒绝、道歉、邀请、感谢、日常邮件与冲突缓和等沟通消息。"
+  default_prompt: "使用 $writing-communication 撰写我的日常沟通消息，拆清事实、请求与边界，交付前过 writing-review 复审。"

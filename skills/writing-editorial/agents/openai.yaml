@@ -1,4 +1,4 @@
 interface:
   display_name: "编辑与叙事写作"
-  short_description: "撰写非虚构长文、个人叙事与表达类内容：博客、阅读型公众号长文、科普、行业评论、经验分享"
-  default_prompt: "使用 $writing-editorial 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"
+  short_description: "撰写非虚构长文、个人叙事、博客、科普、行业评论、经验分享、演讲稿与口播内容。"
+  default_prompt: "使用 $writing-editorial 撰写非虚构长文或叙事内容，先过五件具体材料门槛并锁定说话位置，交付前过 writing-review 复审。"

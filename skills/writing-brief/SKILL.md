@@ -10,7 +10,8 @@ disable-model-invocation: true
 
 把“想写点东西”收敛成可执行、无歧义的写作契约。本阶段只定契约与路径，不直接生成完整正文。
 
-先遵循 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）的核心词汇与交互协议；按需读取 [content-contract.md](../writing-core/references/content-contract.md)、[style-presets.md](../writing-core/references/style-presets.md)、[channel-presets.md](../writing-core/references/channel-presets.md)、[workflow-contract.md](../writing-core/references/workflow-contract.md)、[conflict-resolution.md](../writing-core/references/conflict-resolution.md) 和 [artifact-contract.md](../writing-core/references/artifact-contract.md)。
+- **必读参考**：`writing-core`（[SKILL.md](../writing-core/SKILL.md)）、[content-contract.md](../writing-core/references/content-contract.md)（契约字段与边界定义）；
+- **按需查阅（仅异常/落盘时读取）**：需选定预设风格或渠道约束时读 [style-presets.md](../writing-core/references/style-presets.md) / [channel-presets.md](../writing-core/references/channel-presets.md)，遇到材料或需求冲突时读 [conflict-resolution.md](../writing-core/references/conflict-resolution.md)，多阶段协作或落盘时读 [workflow-contract.md](../writing-core/references/workflow-contract.md) / [artifact-contract.md](../writing-core/references/artifact-contract.md)。
 
 ## 工作步骤
 

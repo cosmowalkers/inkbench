@@ -27,6 +27,7 @@ CASE_WORDS = {
     "javascript": "JavaScript", "typescript": "TypeScript", "nodejs": "Node.js",
     "github": "GitHub", "gitlab": "GitLab", "postgresql": "PostgreSQL",
     "python": "Python", "yaml": "YAML", "json": "JSON", "http": "HTTP",
+    "jwt": "JWT",
 }
 UNIT_RE = re.compile(rf"(?<=[0-9])(GB|MB|KB|TB|ms|px)(?![A-Za-z])")
 
@@ -89,6 +90,9 @@ def find_issues(original: str) -> list[dict]:
         add(m.start(), m.end(), "……", "省略号应为 ……", True)
     for m in re.finditer(rf"[{CJK}]--[{CJK}]", masked):
         add(m.start(), m.end(), m.group(0)[0] + "——" + m.group(0)[3], "破折号应为 ——", True)
+    # 正文数字范围统一用半角 ~，不用全角 ～
+    for m in re.finditer(r"(?<=[0-9])～(?=[0-9])", masked):
+        add(m.start(), m.end(), "~", "数字范围应使用半角 ~", True)
     # 高频错词
     for wrong, right in TYPOS.items():
         for m in re.finditer(re.escape(wrong), masked):

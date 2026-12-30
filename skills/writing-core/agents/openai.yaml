@@ -1,4 +1,4 @@
 interface:
   display_name: "InkBench 共享底座"
-  short_description: "InkBench（墨台）共享写作契约、术语词汇、断言状态、冲突优先级与按需参考索引"
-  default_prompt: "使用 $writing-core 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"
+  short_description: "InkBench（墨台）共享写作契约、核心词汇、五态断言、冲突优先级与按需参考索引。"
+  default_prompt: "使用 $writing-core 查询 InkBench 的共享写作规范、五态断言、冲突优先级或工作流契约。"

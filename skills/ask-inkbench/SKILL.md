@@ -7,27 +7,21 @@ description: "在用户不确定该用哪个 InkBench 写作 Skill、目标混�
 
 # ask-inkbench
 
-InkBench（墨台）的轻量总路由索引。只做一件事：识别用户的真实任务与当前所处阶段，给出**最短可行路径**和下一步调用指令，不代替目标 Skill 生成半成品正文。目标明确的常规起草、审校、格式转换或沟通消息应直接进入对应内容 Skill，不经过本路由。
+InkBench（墨台）的轻量总路由索引。只识别任务与阶段并给出**最短可行路径**和下一步指令，不代写正文；目标明确的常规起草、审校或沟通应直接进入对应内容 Skill。
 
-> 调用说明：本 Skill 为 `model-invoked` 轻量路由；路由结果中的阶段/辅助工具（`setup-inkbench`、`writing-brief`、`writing-materials`、`writing-structure`、`writing-format`、`writing-visual-brief`）属于 `user-invoked`，需要在回复中给出用户可直接执行的下一步指令，不要假装已代其执行。
+> 调用与子包说明：表一为 `model-invoked`，表二为 `user-invoked`（路由到表二时只给出用户可直接执行的指令，不假装代执行）。若客户端只安装了 `inkbench-core`（9 个），忽略未安装的 `writing-brief`/`writing-marketing`/`writing-communication`/`writing-format`/`writing-visual-brief` 分支，改用已装 Skill 或提示补装全量包。
 
-> 子包说明：若目标客户端只安装了 `inkbench-core`（9 个），路由表中未安装的 `writing-brief`/`writing-marketing`/`writing-communication`/`writing-format`/`writing-visual-brief` 分支应忽略，改用已装 Skill 完成或提示用户补装全量包；不假装已调用未安装的 Skill。
-
-共享词汇、断言状态与产物规范见 `writing-core`（[SKILL.md](../writing-core/SKILL.md)）；工作流模式见 [workflow-contract.md](../writing-core/references/workflow-contract.md)。首次配置个人文风与术语表请先调用 `setup-inkbench`。
+共享词汇与产物规范见 `writing-core`（[SKILL.md](../writing-core/SKILL.md)），工作流模式见 [workflow-contract.md](../writing-core/references/workflow-contract.md)；首次配置偏好调用 `setup-inkbench`。
 
 ## 路由判断维度
 
-从用户已有信息里直接提取，已明确的不重复追问：
-
-- **当前所处阶段**：首次配置偏好 / 目标不清 / 只有零散材料 / 材料齐但无主线 / 可直接成稿 / 已有成稿要审校或去 AI 味 / 只需格式转换 / 只需视觉交接；
-- **目标读者与动作**：读者是谁，读完要拍板、照做、理解、互动还是转化；
-- **载体与渠道**：工作文档、日常沟通、长文/口播、社交/营销、产品界面、HTML/Markdown 或视觉交接。
+从已有信息直接提取（不重复追问）：**当前所处阶段**（首次配置 / 目标不清 / 零散材料 / 缺主线 / 可成稿 / 已有成稿审校或去 AI 味 / 纯格式 / 视觉交接）、**读者与动作**（拍板 / 照做 / 理解 / 互动 / 转化）、**载体与渠道**。
 
 ## Skill 全景路由表
 
-### 一、直达写作与审校（Model-Invoked，常规任务优先直接进入）
+### 一、直达写作与审校（Model-Invoked，常规任务直接进入）
 
-> **交付复审强制约束**：任何内容生成/改写任务（专业、编辑、营销、产品、沟通，以及 `writing-format` 的渠道适配模式）的路径终点都必须包含 `writing-review` 交付复审，通过后方可交付、发布或声称“过审”；不得写“必要时再 review”或建议跳过。纯格式转换、材料/结构/视觉 brief 不生成对外文案，不强制复审（视觉 brief 若把 alt 文本单独对外发布，须按内容 Skill 走交付复审）。仅用户显式说“不用审校/跳过 review/直接给草稿”时例外，并需标注 `未复审（用户显式豁免）`。
+> **交付复审强制约束**：任何内容生成/改写任务（专业、编辑、营销、产品、沟通，及 `writing-format` 渠道适配模式）终点都必须过 `writing-review` 交付复审，不得写“必要时再 review”或建议跳过。纯格式转换、材料/结构/视觉 brief 不强制复审（视觉 brief 中 alt 文本若单独对外发布须走交付复审）。仅用户显式豁免时标注 `未复审（用户显式豁免）`。
 
 | 用户任务或状态 | 推荐 Skill | 核心边界 |
 | --- | --- | --- |
@@ -42,8 +36,8 @@ InkBench（墨台）的轻量总路由索引。只做一件事：识别用户的
 
 | 用户任务或状态 | 推荐 Skill | 何时可跳过 |
 | --- | --- | --- |
-| 首次使用 InkBench，想配置个人文风样本、术语表、禁用词或默认落盘目录 | `setup-inkbench` | 已有 `.inkbench/preferences.md` 或使用默认配置时跳过 |
-| 不知道写给谁、为什么写、发到哪，或同时混杂多个冲突目标 | `writing-brief` | 读者、目标、渠道和边界已清楚时直接跳过 |
+| 首次使用 InkBench，想配置个人文风样本、术语表、禁用词或默认落盘目录 | `setup-inkbench` | 已有 `.inkbench/preferences.md` 或用默认值时跳过 |
+| 不知道写给谁、为什么写、发到哪，或同时混杂多个冲突目标 | `writing-brief` | 读者、目标、渠道和边界已清楚时跳过 |
 | 只有零散想法、聊天记录、会议材料、案例或经历，缺主线和来源盘点 | `writing-materials` | 事实清单与来源已齐备时跳过 |
 | 材料已齐，但中心主张、论证层级、结论顺序或渠道骨架不清 | `writing-structure` | 已有稳定大纲或短文案时跳过 |
 | 已有定稿正文，只需转 Markdown、单文件 HTML、既有模板或多渠道发布排版 | `writing-format` | 不需要格式或渠道适配时跳过 |
@@ -51,25 +45,21 @@ InkBench（墨台）的轻量总路由索引。只做一件事：识别用户的
 
 ## 最短路径速查
 
-- **首次上手配置**：`setup-inkbench`
-- **短文案 / 日常沟通 / 界面文案**：`writing-communication` / `writing-marketing` / `writing-product` → `writing-review` 交付复审（必走）
+- **短文案 / 日常沟通 / 界面文案**：`writing-communication` / `writing-marketing` / `writing-product` → `writing-review` 交付复审
 - **已有成稿审校 / 去 AI 味**：直接进 `writing-review`
-- **专业长文（材料杂、结构乱）**：`writing-materials` → `writing-structure` → `writing-professional` → `writing-review`
-- **非虚构长文 / 个人叙事**：`writing-materials` → `writing-structure` → `writing-editorial` → `writing-review`
-- **一稿多发（组合模式）**：`writing-brief` → `writing-materials` → 冻结共享事实基线 → 各内容类型 Skill → 每个对外渠道版本经 `writing-review` 交付复审 → (可选) 纯格式 `writing-format`（不改内容）；若走渠道适配 `writing-format` → 再次 `writing-review` 交付复审
-- **只要格式转换 / 只要视觉需求**：纯格式转换直接进 `writing-format`（不改内容，无需文案复审；仍须通过 `check_format.py --strict`）；`writing-format` 渠道适配模式仍需 `writing-review` 交付复审；视觉交接直接进 `writing-visual-brief`（不生成对外文案；alt 文本若单独对外发布须走交付复审）
+- **专业 / 非虚构长文**：`writing-materials` → `writing-structure` → `writing-professional` / `writing-editorial` → `writing-review`
+- **一稿多发（组合模式）**：`writing-brief` → `writing-materials` → 冻结共享事实基线 → 各内容 Skill → 各版本 `writing-review` 交付复审 → 可选纯格式 `writing-format`（渠道适配模式须再过 `writing-review`）
+- **纯格式 / 视觉交接**：直接进 `writing-format`（过 `check_format.py --strict`）或 `writing-visual-brief`
 
 ## 路由响应格式
 
-先给结论，最多列三项，避免长篇铺垫：
+先给结论，最多列三项（有事实缺口或冲突风险时一并点出阻塞项）：
 
 ```text
 推荐：`writing-structure`
-原因：材料已齐且目标是技术评审会，当前瓶颈是结论后置与章节平铺，先定中心主张和骨架最省返工。
-下一步：调用 `writing-structure` 产出结构稿，确认后进入 `writing-professional` 成稿，成稿后必须走 `writing-review` 交付复审，通过后方可过审/发布（若已有确定大纲，可直接 `writing-professional` 成稿 → `writing-review` 交付复审）。
+原因：材料已齐且目标是技术评审会，当前瓶颈是结论后置与章节平铺，先定中心主张最省返工。
+下一步：调用 `writing-structure` 产出结构稿，确认后进入 `writing-professional` 成稿并过 `writing-review` 交付复审（已有大纲可直接进 `writing-professional` → `writing-review`）。
 ```
-
-若发现材料严重缺口、事实冲突或高风险承诺（如要求凭空编造客户数或转化率），在路由结论中直接点出阻塞项并给出处理选项，不替用户补齐事实。
 
 ## 完成门禁
 

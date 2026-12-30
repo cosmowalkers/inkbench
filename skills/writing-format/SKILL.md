@@ -31,9 +31,9 @@ disable-model-invocation: true
 5. **运行确定性格式校验（必过门禁）**：无论最终在聊天内交付还是落盘，Markdown 或单文件 HTML 输出都必须执行自带零依赖脚本检查；聊天内交付时先写入临时文件运行校验，通过后再输出（临时文件用完可删除）：
    ```bash
    python3 skills/writing-format/scripts/check_format.py --strict <目标文件路径>
+   python3 skills/writing-format/scripts/lint_typography.py <目标文件路径>
    ```
-   中文排版（盘古之白、标点、错词、数字单位）另用 `python3 skills/writing-format/scripts/lint_typography.py <目标文件路径>` 检查；确定项可 `--fix --diff` 预览后修复，项目专名用 `--keep` 跳过。规则见 [typography.md](../writing-core/references/typography.md)。
-   （脚本位于本 Skill 目录的 `scripts/check_format.py`；不在仓库根目录时使用技能目录下的实际路径。）`--strict` 会把警告也作为失败；脚本静态检查标题跳级、未闭合代码块、空链接与空引用定义、HTML viewport/外链与本地资源依赖（含内联 style 与 data-src 懒加载）、CSS 变量、`localStorage` 降级（try/catch/finally 体均视为合法保护区）、px 字号（含 font 简写与 pt/rem/em 启发式）等。**已知静态盲区须人工复核**：JS 运行时动态外链（fetch/import()/createElement('script')/Worker）、正则字面量内引号对掩码的干扰、Setext 标题（`===`/`---` 下划线式）跳级、`375 px` 实际渲染、对比度与屏幕阅读器表现；这些在交付中如实说明，不默认脚本已覆盖。脚本环境不可用时必须说明具体原因并人工核对全部硬基准，不得默认跳过。
+   中文排版（盘古之白、标点、错词、数字单位）用 `lint_typography.py` 检查；确定项可 `--fix --diff` 预览后修复，项目专名用 `--keep` 跳过，规则见 [typography.md](../writing-core/references/typography.md)。**在外部业务项目中执行时**，请将脚本路径替换为当前客户端已安装技能目录下的实际路径（如 `~/.claude/skills/writing-format/scripts/check_format.py`、`~/.codex/skills/writing-format/scripts/lint_typography.py` 或 `.agents/skills/writing-format/scripts/...`），勿直接照搬本仓库相对路径。`--strict` 会把警告也作为失败；脚本静态检查标题跳级、未闭合代码块、空链接与空引用定义、HTML viewport/外链与本地资源依赖（含内联 style 与 data-src 懒加载）、CSS 变量、`localStorage` 降级（try/catch/finally 体均视为合法保护区）、px 字号（含 font 简写与 pt/rem/em 启发式）等。**已知静态盲区须人工复核**：JS 运行时动态外链（fetch/import()/createElement('script')/Worker）、正则字面量内引号对掩码的干扰、Setext 标题（`===`/`---` 下划线式）跳级、`375 px` 实际渲染、对比度与屏幕阅读器表现；这些在交付中如实说明，不默认脚本已覆盖。脚本环境不可用时必须说明具体原因并人工核对全部硬基准，不得默认跳过。
 6. **附简短改动说明与复审**：列出被拆分、表格化、移动或因渠道限制被压缩的部分。纯格式模式不改变内容，可不做文案交付复审，但必须通过上面的 `check_format.py --strict` 校验；**渠道适配模式**改写了渠道文案，交付或过审前必须按 [writing-review](../writing-review/SKILL.md) 的**交付复审模式**完成过审门禁（门禁规则与结论口径见 [workflow-contract.md](../writing-core/references/workflow-contract.md)），并在成品正文之外保留一行 `交付复审：……`；仅当用户显式豁免时跳过并标注 `未复审（用户显式豁免）`。
 
 ## 反模式

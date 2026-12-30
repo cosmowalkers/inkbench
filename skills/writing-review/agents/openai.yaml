@@ -1,4 +1,4 @@
 interface:
   display_name: "写作审校与保真自然化"
-  short_description: "审校已有中文文稿（查事实、结构、渠道、表达与交付风险）"
-  default_prompt: "使用 $writing-review 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"
+  short_description: "审校已有中文文稿，做去 AI 味保真自然化润色，或执行生成后的交付复审门禁。"
+  default_prompt: "使用 $writing-review 审校我的已有中文文稿或做保真去 AI 味润色，严格保留事实、限制、技术字面量与作者声音。"

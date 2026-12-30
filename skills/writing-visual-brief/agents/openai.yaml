@@ -1,6 +1,6 @@
 interface:
   display_name: "视觉 brief"
-  short_description: "仅在用户显式调用或明确要求整理配图、封面、信息图、流程图、漫画或视频画面交接需求时执行"
-  default_prompt: "使用 $writing-visual-brief 处理我的中文写作任务，先锁事实边界再成稿，交付前过 writing-review 复审。"
+  short_description: "仅在用户显式调用或明确要求时执行，从文本中提取配图、封面、信息图或流程图交接规格单。"
+  default_prompt: "使用 $writing-visual-brief 从文章或方案中提取配图与信息图交接规格单（含无障碍 alt 文本），不直接生成或修改图片。"
 policy:
   allow_implicit_invocation: false
